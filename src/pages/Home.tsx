@@ -35,7 +35,7 @@ function Home() {
       </section>
 
       <section className="wrap day">
-        <img className="portrait" src="/adil-photo.png" width="500" height="500" alt="Adil Mubashir Chaudhry" />
+        <img className="portrait" src="/adil-photo.png" width="720" height="720" alt="Adil Mubashir Chaudhry" />
         <div>
           <h2>The day job</h2>
           <p>I’m a Senior Consultant in AI and machine learning with KPMG Middle East, where I lead a finance transformation programme and put agentic AI into production.</p>
