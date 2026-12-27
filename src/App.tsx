@@ -1,48 +1,29 @@
-import { useEffect } from 'react'
-import { HashRouter, Routes, Route, useLocation } from 'react-router-dom'
-import Header from './components/Header'
-import Hero from './components/Hero'
-import About from './components/About'
-import Experience from './components/Experience'
-import Publications from './components/Publications'
-import Achievements from './components/Achievements'
-import Projects from './components/Projects'
-import Blog from './components/Blog'
+import { HashRouter, Routes, Route } from 'react-router-dom'
+import Layout from './components/Layout'
 import BlogPost from './components/BlogPost'
 import BlogPostMemoryWall from './components/BlogPostMemoryWall'
-
-function HomePage() {
-  const location = useLocation()
-
-  useEffect(() => {
-    if (location.state && (location.state as { scrollTo?: string }).scrollTo === 'blog') {
-      setTimeout(() => {
-        document.getElementById('blog')?.scrollIntoView({ behavior: 'smooth' })
-      }, 100)
-    }
-  }, [location])
-
-  return (
-    <div className="container">
-      <Header />
-      <Hero />
-      <About />
-      <Experience />
-      <Publications />
-      <Achievements />
-      <Projects />
-      <Blog />
-    </div>
-  )
-}
+import Home from './pages/Home'
+import Work from './pages/Work'
+import Videos from './pages/Videos'
+import Games from './pages/Games'
+import Art from './pages/Art'
+import Writing from './pages/Writing'
 
 function App() {
   return (
     <HashRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/blog/llm-raspberry-pi-zero-2w" element={<BlogPost />} />
-        <Route path="/blog/why-4-cores-arent-4x-faster" element={<BlogPostMemoryWall />} />
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/work" element={<Work />} />
+          <Route path="/videos" element={<Videos />} />
+          <Route path="/games" element={<Games />} />
+          <Route path="/art" element={<Art />} />
+          <Route path="/writing" element={<Writing />} />
+          <Route path="/blog/llm-raspberry-pi-zero-2w" element={<div className="post wrap"><BlogPost /></div>} />
+          <Route path="/blog/why-4-cores-arent-4x-faster" element={<div className="post wrap"><BlogPostMemoryWall /></div>} />
+          <Route path="*" element={<Home />} />
+        </Route>
       </Routes>
     </HashRouter>
   )
