@@ -1,38 +1,13 @@
 import { Link } from 'react-router-dom'
-import type { ReactNode } from 'react'
-import { Posts, Swatches, VideoCard } from '../components/Bits'
-import { DogScene, ShrinkScene } from '../components/Scenes'
+import { Posts, VideoCard } from '../components/Bits'
+import Walk from '../world/Walk'
 import { LATEST } from '../data/videos'
 import { ART } from '../data/art'
-
-function Print({ to, label, colors, children }: { to: string; label: string; colors: string[]; children: ReactNode }) {
-  return (
-    <li>
-      <Link className="print" to={to}>
-        <span className="peg" aria-hidden="true" />
-        <span className="pic">{children}</span>
-        <span className="label">{label}</span>
-        <Swatches colors={colors} />
-      </Link>
-    </li>
-  )
-}
 
 function Home() {
   return (
     <>
-      <section className="sky">
-        <div className="wrap">
-          <h1>AI, games and a&nbsp;lot of clouds</h1>
-          <p>I’m Adil, an AI consultant from Lahore. After hours I teach $5 chips new jobs on YouTube, make games, and paint skies like this one.</p>
-          <ul className="line">
-            <Print to="/work" label="Work" colors={['#1b2a55', '#4a9fe8', '#d9a6dd', '#f5c22f']}><ShrinkScene /></Print>
-            <Print to="/videos" label="Videos" colors={['#f9d45c', '#7fae3c', '#e8edf6', '#16264a']}><DogScene /></Print>
-            <Print to="/games" label="Games" colors={['#b8395f', '#17b0a0', '#ff8a3c', '#4a1029']}><img src="/games/door-flop.webp" width="450" height="540" alt="" /></Print>
-            <Print to="/art" label="Art" colors={['#4fe0f5', '#14ade8', '#55a866', '#ffcf33']}><img src="/art/door-art.webp" width="480" height="576" alt="" /></Print>
-          </ul>
-        </div>
-      </section>
+      <Walk />
 
       <section className="wrap day">
         <img className="portrait" src="/adil-photo.png" width="720" height="720" alt="Adil Mubashir Chaudhry" />
