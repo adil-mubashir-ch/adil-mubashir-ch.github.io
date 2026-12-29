@@ -24,6 +24,7 @@ function Art() {
           <li key={p.file}>
             <button type="button" onClick={() => setOpen(i)} aria-label={`Open ${p.name}`}>
               <img src={`/art/${p.file}-s.webp`} width={p.w} height={p.h} alt="" loading={i < 4 ? 'eager' : 'lazy'} />
+              <img className="pencil" src={`/art/${p.file}-p.webp`} width={p.w} height={p.h} alt="" loading={i < 4 ? 'eager' : 'lazy'} />
             </button>
             <p>{p.name}</p>
             <p className="quiet">{p.date}</p>

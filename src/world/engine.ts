@@ -9,7 +9,10 @@ const BG_W = 7850 * .9   // width of the panorama in world units
 const HOME = 520         // where the cat starts
 const REACH = 250        // how close the cat has to be to a stop
 
-export interface View { at: number; moved: boolean; painted: boolean[] }
+const STROLL = 250       // how fast it goes on the guided walk
+
+// tour: the cat is walking to the end by itself. ahead: there is still a stop in front of it.
+export interface View { at: number; moved: boolean; painted: boolean[]; tour: boolean; ahead: boolean }
 
 // Kept outside the class so your painting is still there when you come back from another page.
 const saved: { x: number; painted: boolean[]; bg?: HTMLCanvasElement; ground?: HTMLCanvasElement; moved: boolean } = {
@@ -21,6 +24,9 @@ const DEEP = ['#4d7f2a', '#6a9a30', '#d4b36a', '#4c7a2e', '#35755a', '#222458']
 const FLOWERS = [['#fff', '#d9a6dd'], ['#f58fb4', '#c98be0'], ['#ffc52e', '#ffb300'], ['#e4628c', '#6d5ae0'], ['#c9f0d8', '#fff'], ['#e6d2ff', '#b9c8ff']]
 
 export const groundY = (x: number) => BASE + Math.sin(x / 420) * 16 + Math.sin(x / 173 + 2) * 7
+
+// Seconds to read a card at an easy pace, looking around included.
+const readTime = (i: number) => 1.5 + `${STOPS[i].title} ${STOPS[i].text}`.split(' ').length / 4
 
 function rand(seed: number) { const v = Math.sin(seed * 127.1) * 43758.5453; return v - Math.floor(v) }
 function mix(a: string, b: string, t: number) {
@@ -53,6 +59,7 @@ export class World {
   private dir = 1
   private step = 0
   private target: number | null = null
+  private tour: { i: number; wait: number } | null = null
   private waves: { x: number; r: number }[] = []
   private lastStamp = -999
   private presses = STOPS.map(() => 0)
@@ -63,6 +70,8 @@ export class World {
   private calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   private onView: (v: View) => void
   private onFrame: (walked: number, night: boolean) => void
+  /** While this says yes, the guided walk waits at the stop it is on. */
+  busy = () => false
   keys = { left: false, right: false }
 
   constructor(el: HTMLCanvasElement, onView: (v: View) => void, onFrame: (walked: number, night: boolean) => void) {
@@ -90,11 +99,24 @@ export class World {
 
   /** Screen x (CSS pixels, from the left edge of the canvas) to a place in the world. */
   toWorld(px: number) { return this.cam + px / this.el.clientWidth * this.vw }
-  walkTo(x: number) { this.target = Math.max(60, Math.min(WORLD - 60, x)) }
-  goTo(i: number) { this.walkTo(stopX(i) - (this.vw < 700 ? 110 : 190)) }
+  walkTo(x: number) { this.tour = null; this.target = Math.max(60, Math.min(WORLD - 60, x)) }
+  goTo(i: number) { this.walkTo(this.spot(i)) }
+  private spot(i: number) { return stopX(i) - (this.vw < 700 ? 110 : 190) }
+  /** Which stop the guided walk would head for from here, or -1 at the end. */
+  private next() { return STOPS.findIndex((_, i) => this.spot(i) > saved.x + 20) }
+  /** Walk to the end slowly, stopping at each place long enough to read its card. */
+  stroll() {
+    const i = this.next(); if (i < 0) return
+    this.goTo(i)
+    if (!this.calm) this.tour = { i, wait: readTime(i) } // with reduced motion it goes one stop per press
+  }
+  pause() { this.tour = null; this.target = null }
   goHome() { this.walkTo(HOME) }
   jump() { if (this.y === 0) this.vy = 780 }
-  press(i: number) { this.presses[i]++; this.kicks[i] = 1; return this.presses[i] }
+  press(i: number) {
+    if (this.tour) this.tour.wait = Math.max(this.tour.wait, 5)
+    this.presses[i]++; this.kicks[i] = 1; return this.presses[i]
+  }
   /** What is under the pointer: the cat, a prop, or nothing. */
   hit(px: number, py: number) {
     const x = this.toWorld(px), y = py / this.el.clientHeight * H
@@ -105,7 +127,7 @@ export class World {
   blank() {
     for (const m of [this.bgMask, this.groundMask]) m.getContext('2d')!.clearRect(0, 0, m.width, m.height)
     saved.painted = STOPS.map(() => false); saved.x = HOME; saved.moved = false
-    this.target = null; this.waves = []; this.at = -2; this.cam = this.wantCam(); this.lastStamp = -999
+    this.pause(); this.waves = []; this.at = -2; this.cam = this.wantCam(); this.lastStamp = -999
   }
 
   private wantCam(x = saved.x) { return Math.max(0, Math.min(WORLD - this.vw, x - this.vw * (this.vw < 700 ? .34 : .36))) }
@@ -138,12 +160,16 @@ export class World {
 
   private update(dt: number) {
     let want = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0), top = 480
-    if (want) this.target = null
+    if (want) this.pause()
     if (this.target !== null) {
       const d = this.target - saved.x
       if (this.calm && Math.abs(d) > 400) { saved.x = this.target; this.cam = this.wantCam() }
       if (Math.abs(d) < 8) this.target = null
-      else { want = Math.sign(d); top = Math.min(980, Math.max(130, Math.abs(d) * 2.4)) }
+      else { want = Math.sign(d); top = Math.min(this.tour ? STROLL : 980, Math.max(130, Math.abs(d) * 2.4)) }
+    } else if (this.tour) {
+      if (this.tour.wait > 0) this.tour.wait -= dt
+      else if (!this.busy()) this.stroll()
+      if (this.next() < 0) this.tour = null
     }
     this.vx += (want * top - this.vx) * Math.min(1, dt * 9)
     if (Math.abs(this.vx) < 6) this.vx = 0
@@ -171,13 +197,14 @@ export class World {
       saved.painted = saved.painted.map((v, i) => v || i === near)
       this.waves.push({ x: stopX(near), r: 0 }); this.at = -2
     }
-    if (at !== this.at || (saved.moved && !this.told)) {
-      this.at = at; this.told = saved.moved
-      this.onView({ at, moved: saved.moved, painted: saved.painted })
+    const tour = !!this.tour, ahead = this.next() >= 0, told = `${saved.moved}${tour}${ahead}`
+    if (at !== this.at || told !== this.told) {
+      this.at = at; this.told = told
+      this.onView({ at, moved: saved.moved, painted: saved.painted, tour, ahead })
     }
     this.onFrame((this.cam - this.wantCam(HOME)) * this.el.clientHeight / H, saved.painted[5] && saved.x > stopX(5) - 600)
   }
-  private told = false
+  private told = ''
 
   private draw() {
     const { c, s } = this, W = this.el.width, Hp = this.el.height

@@ -76,6 +76,8 @@ a:hover{text-decoration-thickness:3px}
 .tags i,.folded i{display:inline-block;width:.8rem;height:.8rem;margin-right:.45rem;border:2px solid var(--ink);border-radius:52% 48% 45% 55%/48% 55% 45% 52%;transition:background .5s}
 .tags [aria-current]{background:var(--sun)}
 .hint{position:absolute;left:50%;bottom:7.8rem;translate:-50%;background:var(--ink);color:#fff;font-weight:700;font-size:.95rem;padding:.35rem .8rem;white-space:nowrap;pointer-events:none}
+.stroll{position:absolute;right:max(1.25rem,calc(50% - 35rem));bottom:7.3rem;background:#fff;border:0;color:var(--ink);font-weight:700;font-size:.95rem;padding:.4rem 1rem;box-shadow:0 8px 16px -10px rgb(16 30 70/.6)}
+.stroll:hover{background:var(--sun)}
 .taps{display:none}
 @media (hover:none){.keys{display:none}.taps{display:inline}}
 
@@ -172,6 +174,33 @@ a:hover{text-decoration-thickness:3px}
 .btns button{font:inherit;font-weight:700;color:var(--ink);background:var(--pale);border:0;padding:.45rem .9rem;cursor:pointer}
 .btns button:hover{background:var(--sun)}
 
+/* scrolling: a character walks along the bottom (Trail.tsx), headings get a brush stroke,
+   clouds drift and the gallery goes from pencil to paint. Browsers without scroll timelines
+   show the finished painting. */
+.trail{position:fixed;inset:auto 0 0;width:100%;height:5.5rem;pointer-events:none;z-index:1}
+/* text fades into the paper before it reaches the character; stays inside main, so the footer is clear */
+@media (prefers-reduced-motion:no-preference){
+  main:not([data-page=""])::after{content:"";display:block;position:sticky;bottom:0;height:6rem;margin-top:-6rem;pointer-events:none;background:linear-gradient(transparent,var(--paper,#fff) 62%)}
+}
+[data-page=art]{--paper:var(--pale)}
+.block h2,.logs h2{position:relative;isolation:isolate;width:fit-content}
+.block h2::before,.logs h2::before{content:"";position:absolute;z-index:-1;inset:48% -.5em -.12em -.35em;background:var(--dab,#bfe0fb);-webkit-mask:var(--stroke) 0 0/100% 100%;mask:var(--stroke) 0 0/100% 100%;--stroke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M3 11C40 4 90 7 140 4 200 1 250 5 297 3L291 8 299 12 288 16 296 21C240 24 190 21 130 26 80 29 40 24 8 27L14 21 1 18 9 14Z'/%3E%3C/svg%3E")}
+[data-page=videos]{--dab:var(--sun)}
+[data-page=writing]{--dab:#f7c3d5}
+[data-page=games]{--dab:#138d80;--paper:var(--berry)}
+.gallery button{position:relative}
+.gallery .pencil{position:absolute;inset:0;height:100%;visibility:hidden}
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .block h2::before,.logs h2::before{animation:brush linear both;animation-timeline:view();animation-range:entry 60% cover 38%}
+    .gallery .pencil{visibility:visible;-webkit-mask:linear-gradient(170deg,transparent 40%,#000 60%) 0 100%/100% 300%;mask:linear-gradient(170deg,transparent 40%,#000 60%) 0 100%/100% 300%;animation:paint linear both;animation-timeline:view();animation-range:entry 45% cover 58%}
+    main:not([data-page=games]) .head{animation:drift linear both;animation-timeline:scroll();animation-range:0 45rem}
+  }
+}
+@keyframes brush{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes paint{from{-webkit-mask-position:0 100%;mask-position:0 100%}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes drift{to{background-position:70% top}}
+
 /* the two blog posts keep their own inline layout and read these */
 .post{
   --bg-color:#fff; --card-bg:var(--pale); --text-color:var(--ink); --text-secondary:var(--soft);
@@ -226,6 +255,7 @@ a:hover{text-decoration-thickness:3px}
   .tags i{display:block;margin:0 auto .1rem}
   .tags span{display:none}
   .hint{bottom:5.4rem}
+  .walk .stroll{right:50%;translate:50%;bottom:5.1rem;padding:.55rem 1.1rem}
   .gallery{columns:2;column-gap:1rem}
   .top nav{gap:0 1.1rem}
 }

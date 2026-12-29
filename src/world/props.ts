@@ -54,7 +54,7 @@ const press: Prop = (p, { n, k }) => {
   }
 }
 
-const dog: Prop = (p, { t, k }) => {
+export const dog: Prop = (p, { t, k }) => {
   const c = p.c, up = Math.sin(k * Math.PI) * 120, trot = k > 0 ? 0 : t * 5
   c.save(); c.translate(Math.sin(t * .6) * 26, -up); c.scale(1.35, 1.35)
   c.translate(0, -60); c.rotate(-k * Math.PI * 2 * (k > 0 ? 1 : 0)); c.translate(0, 60)
@@ -73,8 +73,8 @@ const dog: Prop = (p, { t, k }) => {
   c.restore()
 }
 
-const flop: Prop = (p, { t, n, k }) => {
-  const c = p.c, full = n % 5
+const flop: Prop = (p, s) => {
+  const c = p.c, { t } = s
   // campfire
   c.save(); c.translate(118, 0)
   const f = 1 + Math.sin(t * 11) * .06 + Math.sin(t * 17) * .04
@@ -85,7 +85,11 @@ const flop: Prop = (p, { t, n, k }) => {
   c.beginPath(); c.moveTo(-42, -4); c.lineTo(42, -16); line(p, '#8a4c25', 13)
   c.beginPath(); c.moveTo(-42, -16); c.lineTo(42, -4); line(p, '#a35d30', 13)
   c.restore()
-  // Flop
+  floppy(p, s)
+}
+
+export const floppy = (p: Pen, { t, n, k }: PropState) => {
+  const c = p.c, full = n % 5
   const sq = 1 + Math.sin(t * 2.4) * .012 + Math.sin(k * Math.PI) * .09
   c.save(); c.translate(-20, 0); c.scale(2 - sq, sq)
   c.beginPath(); c.moveTo(-34, -28); c.lineTo(-34, -4); c.lineTo(-44, -4); c.moveTo(34, -28); c.lineTo(34, -4); c.lineTo(44, -4); line(p, '#1b1a2c', 11)

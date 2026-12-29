@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { LINKS } from '../data/links'
+import Trail from './Trail'
 
 const TITLES: Record<string, string> = {
   '/work': 'Work',
@@ -35,7 +36,7 @@ function Layout() {
           </nav>
         </div>
       </header>
-      <main id="main"><Outlet /></main>
+      <main id="main" data-page={pathname.split('/')[1]}><Outlet /></main>
       <footer className="night">
         <div className="wrap">
           <h2>Come say hello</h2>
@@ -50,6 +51,7 @@ function Layout() {
           </ul>
         </div>
       </footer>
+      {pathname in TITLES && <Trail key={pathname} page={pathname.split('/')[1]} />}
     </>
   )
 }

@@ -28,15 +28,20 @@ function Walk() {
   const el = useRef<HTMLCanvasElement>(null)
   const title = useRef<HTMLDivElement>(null)
   const world = useRef<World | null>(null)
+  const [calm] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const down = useRef<{ x: number; y: number } | null>(null)
-  const [view, setView] = useState<View>({ at: -1, moved: false, painted: STOPS.map(() => false) })
+  const [view, setView] = useState<View>({ at: -1, moved: false, painted: STOPS.map(() => false), tour: false, ahead: true })
   const motto = useRef<HTMLButtonElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const [last, setLast] = useState(-1)
   const [said, setSaid] = useState<string | null>(null)
 
   useEffect(() => {
-    const w = new World(el.current!, (v) => { fold(card.current, v.at); setView(v); setSaid(null); if (v.at >= 0) setLast(v.at) }, (walked, night) => {
+    let shown = -1
+    const w = new World(el.current!, (v) => {
+      if (v.at !== shown) { fold(card.current, v.at); setSaid(null); shown = v.at }
+      setView(v); if (v.at >= 0) setLast(v.at)
+    }, (walked, night) => {
       const t = title.current; if (!t) return
       const fade = Math.max(0, Math.min(1, 1 - walked / 200))
       t.style.transform = `translateX(${-walked}px)`
@@ -45,6 +50,8 @@ function Walk() {
       motto.current?.classList.toggle('on', fade < .3)
       document.documentElement.classList.toggle('dusk', night)
     })
+    // Someone pointing at a card, or tabbing through it, is still busy with it.
+    w.busy = () => !!card.current?.matches(matchMedia('(hover: hover)').matches ? ':hover, :has(:focus-visible)' : ':has(:focus-visible)')
     world.current = w
 
     const size = new ResizeObserver(() => w.resize()); size.observe(el.current!)
@@ -91,7 +98,7 @@ function Walk() {
         <h1>AI, games and a&nbsp;lot of clouds</h1>
         <p>I’m Adil, an AI consultant from Lahore. This is a sketch of everything I do. Walk the cat through it and it paints itself.</p>
         <p className="walk-go">
-          <button type="button" className="go" onClick={() => world.current?.goTo(0)}>Start walking</button>
+          <button type="button" className="go" onClick={() => world.current?.stroll()}>Start walking</button>
           <button type="button" className="plain" onClick={() => hero.current?.nextElementSibling?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>Just show me the page</button>
         </p>
       </div>
@@ -126,6 +133,11 @@ function Walk() {
           </button>
         ))}
       </nav>
+      {view.moved && (view.tour || view.ahead) && (
+        <button type="button" className="stroll" onClick={() => (view.tour ? world.current?.pause() : world.current?.stroll())}>
+          {view.tour ? 'Pause' : calm ? 'Next stop' : 'Keep walking'}
+        </button>
+      )}
       {!view.moved && <p className="hint"><span className="keys">Use the arrow keys, or click where you want to go</span><span className="taps">Tap where you want to go</span></p>}
     </section>
   )
