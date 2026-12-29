@@ -202,7 +202,7 @@ export class World {
       this.at = at; this.told = told
       this.onView({ at, moved: saved.moved, painted: saved.painted, tour, ahead })
     }
-    this.onFrame((this.cam - this.wantCam(HOME)) * this.el.clientHeight / H, saved.painted[5] && saved.x > stopX(5) - 600)
+    this.onFrame((this.cam - this.wantCam(HOME)) * this.el.clientHeight / H, saved.painted[5] && !this.waves.length && saved.x > stopX(5) - 600)
   }
   private told = ''
 

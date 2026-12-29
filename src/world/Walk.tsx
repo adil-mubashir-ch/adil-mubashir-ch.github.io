@@ -118,7 +118,14 @@ function Walk() {
             </p>
             {said && <p className="said">{said}</p>}
             {done && !stop.to && <p className="said">You painted the whole thing. <button type="button" className="plain" onClick={() => world.current?.blank()}>Start on fresh paper</button></p>}
-            <Swatches colors={stop.colors} />
+            <div className="card-foot">
+              <Swatches colors={stop.colors} />
+              {(view.tour || view.ahead) && (
+                <button type="button" className="plain" onClick={() => (view.tour ? world.current?.pause() : world.current?.stroll())}>
+                  {view.tour ? 'Pause' : calm ? 'Next stop' : 'Keep walking'}
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -133,11 +140,6 @@ function Walk() {
           </button>
         ))}
       </nav>
-      {view.moved && (view.tour || view.ahead) && (
-        <button type="button" className="stroll" onClick={() => (view.tour ? world.current?.pause() : world.current?.stroll())}>
-          {view.tour ? 'Pause' : calm ? 'Next stop' : 'Keep walking'}
-        </button>
-      )}
       {!view.moved && <p className="hint"><span className="keys">Use the arrow keys, or click where you want to go</span><span className="taps">Tap where you want to go</span></p>}
     </section>
   )

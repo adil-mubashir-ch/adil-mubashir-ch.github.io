@@ -50,14 +50,14 @@ export const STOPS: Stop[] = [
   },
   {
     id: 'writing', label: 'Writing', colors: ['#e4628c', '#d9a6dd', '#5fae86', '#2c5a50'],
-    title: 'A language model on a $15 Pi',
-    text: 'I got one running on a Raspberry Pi Zero, then doubled its speed without touching the processor. I write these things up.',
+    title: 'An AI on a $15 Pi',
+    text: 'I got a language model running on a Raspberry Pi Zero, then doubled its speed without touching the processor. I write these things up.',
     to: '/writing', link: 'Read the posts',
     toy: 'Switch the numbers',
     says: ['8-bit numbers: 47.9 tokens a second.', '32-bit numbers: 24.5 tokens a second.'],
   },
   {
-    id: 'hello', label: 'Say hello', colors: ['#2b2a6b', '#7a63c7', '#d9b3f0', '#ffffff'],
+    id: 'hello', label: 'Say hello', colors: ['#2b2a6b', '#7a63c7', '#d9b3f0', '#f2a0c4'],
     title: 'You made it to the end',
     text: 'I’m always up for a chat about AI, tiny hardware, games or paint.',
     link: 'Email me',
