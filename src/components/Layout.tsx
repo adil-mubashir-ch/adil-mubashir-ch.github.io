@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { LINKS } from '../data/links'
 import Trail from './Trail'
+import { Door } from '../world/Door'
 import Trip from '../world/Trip'
 
 const TITLES: Record<string, string> = {
@@ -31,10 +32,10 @@ function Layout() {
 
   return (
     <>
-    <div className={`page ${page}`} ref={box}>
+    <div className={page ? `page on-${page}` : 'page'} ref={box}>
       <header className={home ? 'top over' : 'top'}>
         <div className="wrap">
-          <Link className="name" to="/">Adil Mubashir</Link>
+          <Door kind="home" className="name">Adil Mubashir</Door>
           <nav aria-label="Site">
             <NavLink to="/work">Work</NavLink>
             <NavLink to="/videos">Videos</NavLink>

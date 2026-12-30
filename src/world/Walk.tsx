@@ -6,6 +6,7 @@ import { LINKS } from '../data/links'
 import { World, type View } from './engine'
 import { Door } from './Door'
 import { STOPS } from './stops'
+import { stage } from './travel'
 
 // The card you're leaving shrinks down into its tag on the line at the bottom.
 function fold(card: HTMLElement | null, next: number) {
@@ -54,7 +55,7 @@ function Walk({ at }: { at?: string }) {
     })
     // Someone pointing at a card, or tabbing through it, is still busy with it.
     w.busy = () => !!card.current?.matches(matchMedia('(hover: hover)').matches ? ':hover, :has(:focus-visible)' : ':has(:focus-visible)')
-    world.current = w
+    world.current = stage.world = w
 
     const size = new ResizeObserver(() => w.resize()); size.observe(el.current!)
     // Only take the arrow keys while the painting is on screen, so the page still scrolls normally.
@@ -67,7 +68,7 @@ function Walk({ at }: { at?: string }) {
     }
     const press = key(true), lift = key(false), drop = () => { w.keys.left = w.keys.right = false }
     addEventListener('keydown', press); addEventListener('keyup', lift); addEventListener('blur', drop)
-    return () => { removeEventListener('keydown', press); removeEventListener('keyup', lift); removeEventListener('blur', drop); size.disconnect(); w.destroy(); document.documentElement.classList.remove('dusk'); world.current = null }
+    return () => { removeEventListener('keydown', press); removeEventListener('keyup', lift); removeEventListener('blur', drop); size.disconnect(); w.destroy(); document.documentElement.classList.remove('dusk'); world.current = stage.world = null }
   }, [])
 
   useEffect(() => {

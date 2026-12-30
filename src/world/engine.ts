@@ -123,7 +123,12 @@ export class World {
   /** The cat's feet, in screen pixels. */
   catSpot() {
     const r = this.el.getBoundingClientRect(), k = r.height / H
-    return { x: r.left + (saved.x - this.cam) * k, y: r.top + (groundY(saved.x) - this.y) * k, size: 1.15 * k }
+    return { x: r.left + (saved.x - this.cam) * k, y: r.top + (groundY(saved.x) - this.y) * k, size: 1.15 * k, t: this.t }
+  }
+  /** Straight back to the start, with the painting kept. */
+  restart() {
+    this.pause(); saved.x = HOME; this.vx = this.vy = this.y = 0; this.dir = 1
+    this.cam = this.wantCam(); this.lastStamp = -999
   }
   goHome() { this.walkTo(HOME) }
   jump() { if (this.y === 0) this.vy = 780 }

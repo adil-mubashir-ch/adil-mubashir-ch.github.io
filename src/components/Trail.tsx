@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { astronaut, cat, cloud, dog, dot, floppy, line, path, type C, type Pen } from '../world/props'
+import { stage } from '../world/travel'
 
 // Someone small walks along the bottom of the screen as you scroll, and paints a line behind them.
 // Scroll back up and they turn round and roll it up again.
@@ -56,7 +57,7 @@ const pen = (u: number) => {
 
 function draw(c: C, w: number, x: number, dir: number, step: number, moving: boolean, page: string) {
   const { who, colors } = PAGES[page], p: Pen = { c, ink: false }
-  c.clearRect(0, 0, w, TALL)
+  c.clearRect(0, 0, w, TALL); stage.trail = x
   if (who === 'pencil') {
     c.strokeStyle = colors[0]; c.lineWidth = 1.8; c.lineJoin = 'round'; c.beginPath()
     for (let u = -10; u <= x; u += 1.4) c.lineTo(...pen(u))
