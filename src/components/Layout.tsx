@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type MouseEvent } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { LINKS } from '../data/links'
 import Trail from './Trail'
 import { Door } from '../world/Door'
 import Trip from '../world/Trip'
+import { ROADS, travel, type Page } from '../world/travel'
 
 const TITLES: Record<string, string> = {
   '/work': 'Work',
@@ -30,9 +31,17 @@ function Layout() {
     document.title = page ? `${page} | Adil Mubashir Chaudhry` : 'Adil Mubashir Chaudhry | AI, games and a lot of clouds'
   }, [pathname])
 
+  // Any link to one of these pages, wherever it is, takes the scenic route. New tabs still work as usual.
+  const ride = (e: MouseEvent) => {
+    const a = (e.target as Element).closest('a')
+    const kind = (['work', 'videos', 'games', 'art', 'writing'] as Page[]).find((k) => a?.getAttribute('href') === `#${ROADS[k]}`)
+    if (!kind || pathname === ROADS[kind] || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault(); travel(kind)
+  }
+
   return (
     <>
-    <div className={page ? `page on-${page}` : 'page'} ref={box}>
+    <div className={page ? `page on-${page}` : 'page'} ref={box} onClickCapture={ride}>
       <header className={home ? 'top over' : 'top'}>
         <div className="wrap">
           <Door kind="home" className="name">Adil Mubashir</Door>

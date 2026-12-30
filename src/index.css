@@ -209,6 +209,7 @@ a:hover{text-decoration-thickness:3px}
 .leaving-hole{background:#0b0d1f}
 .leaving-space{background:var(--dawn,#0b0d1f)}
 .leaving-home{background:linear-gradient(#7cc0f4,#d6ebfd)}
+.leaving-work{background:linear-gradient(#a9d5f8,#e6f2fc)}
 .leaving body{background:none;overflow:hidden}
 .leaving .page{will-change:transform;overflow:clip;background:#fff;pointer-events:none}
 .leaving .page .trail{display:none}

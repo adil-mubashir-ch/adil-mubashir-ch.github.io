@@ -33,7 +33,7 @@ On the other pages, `src/components/Trail.tsx` draws the character that follows 
 
 Only `done` is needed. The ids are in `src/learn/course.ts`, which `scripts/learning.mjs` rebuilds from the course folders.
 
-The ways in are drawn by `src/world/Trip.tsx`.
+The trips between pages are drawn by `src/world/Trip.tsx` (black hole, cloud, the jump home) and `src/world/short.ts` (work, videos, games, art, writing).
 
 ## Running and publishing
 

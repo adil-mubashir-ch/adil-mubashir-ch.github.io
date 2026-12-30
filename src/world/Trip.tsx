@@ -1,13 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { astronaut, cat, cloud, container, type C } from './props'
-import { onTravel, ROADS, stage, type Kind, type Spot } from './travel'
+import { clamp, glow, onScreen, puff, rand, span, spring, type Scene } from './ease'
+import { SHORT } from './short'
+import { onTravel, ROADS, stage, type Kind } from './travel'
 
 const NIGHT = '#0b0d1f'
-const clamp = (v: number) => Math.max(0, Math.min(1, v))
-/** How far through [a, b] we are, eased at both ends. */
-const span = (t: number, a: number, b: number) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k) }
-const rand = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }
 const SPARKS = ['#ffd9a0', '#ff9d5c', '#f58fb4', '#fff6e4', '#9aa9ff']
 
 function hole(c: C, x: number, y: number, r: number, t: number) {
@@ -31,14 +29,8 @@ function hole(c: C, x: number, y: number, r: number, t: number) {
   ring(true)
 }
 
-/** Cuts a page down to the part you can see, so moving it doesn't scroll in the rest. */
-const onScreen = (h: number) => `inset(${scrollY}px 0 calc(100% - ${scrollY + h}px) 0)`
-
-/** Each scene draws itself at time t (seconds) and moves the page behind it. */
-// swap: when the new page replaces the old one, if that's before arrive.
-interface Scene { swap?: number; arrive: number; end: number; draw: (c: C, t: number, w: number, h: number, from: Spot, page: HTMLElement) => void }
-
 const SCENES: Record<Kind, Scene> = {
+  ...SHORT,
   hole: {
     arrive: 3.15, end: 4,
     draw(c, t, w, h, from, page) {
@@ -197,17 +189,6 @@ const SCENES: Record<Kind, Scene> = {
 
 const LINES: [number, string][] = [[.1, 'docker build -t cat .'], [1.5, 'docker push cat:latest'], [2.75, 'kubectl scale cat --replicas=99']]
 
-/** Dust kicked up by a landing. left: 1 down to 0. */
-function puff(c: C, x: number, y: number, s: number, left: number) {
-  if (left <= 0) return
-  const k = 1 - left; c.globalAlpha = left; c.fillStyle = '#fff'
-  for (let i = 0; i < 12; i++) { c.beginPath(); c.arc(x + (i % 2 ? 1 : -1) * (60 + rand(i) * 30 + k * 90) * s, y - (6 + rand(i + 4) * 22 * k) * s, (9 + rand(i + 7) * 13) * s * (.6 + k * .6), 0, 7); c.fill() }
-  c.globalAlpha = 1
-}
-
-/** 0 to 1 with a bounce past the end. */
-const spring = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-t * 9) * Math.cos(t * 17))
-
 /** A command being typed, so you know who to blame. */
 function prompt(c: C, w: number, h: number, text: string, t: number) {
   const size = Math.min(20, w / 25), full = `$ ${text}`, shown = full.slice(0, 2 + Math.floor(t * 45))
@@ -261,14 +242,6 @@ const helmet = (c: C) => {
   c.strokeStyle = 'rgb(255 255 255/.75)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 24, 3.5, 4.5); c.stroke()
 }
 
-/** Light behind the cat, so a black cat still shows on a dark page. Can't be seen on a white one. */
-function glow(c: C, k: number) {
-  if (k <= 0) return
-  const g = c.createRadialGradient(0, -40, 10, 0, -40, 95)
-  g.addColorStop(0, `rgb(255 255 255/${.85 * k})`); g.addColorStop(.45, `rgb(255 255 255/${.5 * k})`); g.addColorStop(1, 'rgb(255 255 255/0)')
-  c.fillStyle = g; c.beginPath(); c.arc(0, -40, 95, 0, 7); c.fill()
-}
-
 /** A ragged row of cloud along the edge of a page, so it never looks cut off. */
 function fringe(c: C, w: number, y: number, seed: number) {
   const n = Math.ceil(w / 75) + 1
@@ -302,7 +275,7 @@ function Trip({ page }: { page: React.RefObject<HTMLDivElement | null> }) {
   useEffect(() => {
     let raf = 0
     const root = document.documentElement
-    const tidy = () => { const p = page.current; if (p) p.style.cssText = ''; root.style.removeProperty('--dawn'); root.classList.remove('leaving', 'leaving-hole', 'leaving-space', 'leaving-home') }
+    const tidy = () => { const p = page.current; if (p) p.style.cssText = ''; root.style.removeProperty('--dawn'); root.classList.remove(...[...root.classList].filter((k) => k.startsWith('leaving'))) }
     const top = () => scrollTo({ top: 0, behavior: 'instant' })
     const stop = () => { cancelAnimationFrame(raf); raf = 0; tidy(); if (stage.world) stage.world.away = false; if (el.current) el.current.style.display = 'none' }
     onTravel((kind, from) => {
@@ -310,6 +283,12 @@ function Trip({ page }: { page: React.RefObject<HTMLDivElement | null> }) {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) { go.current(ROADS[kind]); if (kind === 'home') { stage.world?.restart(); top() } return }
       const cv = el.current!, c = cv.getContext('2d')!, d = Math.min(devicePixelRatio || 1, 1.5), w = root.clientWidth, h = innerHeight
       const scene = SCENES[kind], suit = page.current!.classList.contains('on-from-scratch')
+      // the short trips start from the cat in the walk if you can see it, and from the bottom of the screen if not
+      if (kind in SHORT && !from) {
+        const seen = stage.world?.catSpot()
+        if (seen && seen.y > 0 && seen.y < h + 40) { stage.world!.pause(); stage.world!.away = true; from = seen }
+        else from = { x: stage.trail || w / 2, y: h + 80, size: h / 900, suit }
+      }
       const spot = from ?? { x: w / 2, y: h * (suit ? .76 : .82), size: 1, suit }, swap = scene.swap ?? scene.arrive
       cv.style.display = 'block'; cv.width = w * d; cv.height = h * d
       root.classList.add('leaving'); if (kind !== 'cloud') root.classList.add(`leaving-${kind}`); else if (suit) root.classList.add('leaving-space')
