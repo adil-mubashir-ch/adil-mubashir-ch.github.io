@@ -78,35 +78,34 @@ const SCENES: Record<Kind, Scene> = {
     },
   },
   cloud: {
-    arrive: 3.3, end: 4.1,
+    arrive: 4.75, end: 5.5,
     draw(c, t, w, h, from, page) {
-      const s = from.size * 1.25, floor = from.y
-      const drop = span(t, 0, .85), clunk = span(t, .95, 1.12), lift = clamp((t - 1.55) / 1.5), up = lift * lift * (3 - 2 * lift)
-      const sway = Math.sin(t * 5) * .05 * (t > 1.5 ? 1 : 1 - clunk)
+      const s = from.size * 1.25, clear = span(t, this.arrive, this.end)
       if (t < this.arrive) {
-        page.style.transform = up ? `translateY(${up * h * .9}px)` : ''
-        const land = 1 - span(t, 1.12, 1.4)
-        if (t > 1.02 && land > 0) for (let i = 0; i < 10; i++) { c.globalAlpha = land * .8; c.fillStyle = '#fff'; c.beginPath(); c.arc(from.x + (i - 4.5) * 26 * s * (1.5 - land * .5), floor - 6, (8 + rand(i) * 10) * s * (1.4 - land * .4), 0, 7); c.fill() }
+        const enter = span(t, 0, .6), fall = clamp((t - .85) / .27) ** 2, pop = spring(t - 1.45), heave = span(t, 2, 2.3)
+        const lift = clamp((t - 2.3) / .85), up = lift * lift * (3 - 2 * lift)
+        const jolt = t > 1.12 ? Math.exp(-(t - 1.12) * 9) : 0
+        // the page jumps when the box lands, and drops away on lift-off
+        page.style.transform = up ? `translateY(${up * h * 1.05}px)` : jolt > .02 ? `translate(${Math.sin(t * 90) * 5 * jolt}px,${Math.cos(t * 70) * 11 * jolt}px)` : ''
+        if (up > .5) replicas(c, t - 3.05, w, h, s)
+        if (t < 1.12) {
+          c.save(); c.translate(from.x, from.y); c.scale(from.size, from.size); cat(c, { step: 0, moving: false, air: 0, t: 1, look: 0 })
+          if (t > .5) { c.fillStyle = '#e4628c'; c.font = '400 40px Dela, sans-serif'; c.textAlign = 'center'; c.fillText('!', 44, -84 - spring(t - .5) * 8) }
+          c.restore()
+        }
+        const y = from.y + up * (h * .64 - from.y) - (1 - fall) * 130 * s - (1 - enter) * (from.y + 60)
+        c.save(); c.translate(from.x + up * (w / 2 - from.x), y); c.scale(s, s)
+        rig(c, { t, pop, squash: jolt * .3, slack: fall * 130 * (1 - heave) - heave * (1 - up) * 8, strain: heave * (1 - span(t, 2.45, 2.8)), stamp: clamp((t - 1.8) / .14), label: 'cat:latest', color: 0, sway: Math.sin(t * 5) * .05 * (up || 1 - fall) })
+        c.restore()
+        const dust = t > 1.12 ? 1 - span(t, 1.12, 1.6) : 0
+        if (dust) for (let i = 0; i < 12; i++) { const side = i % 2 ? 1 : -1, k = 1 - dust; c.globalAlpha = dust; c.fillStyle = '#fff'; c.beginPath(); c.arc(from.x + side * (60 + rand(i) * 30 + k * 90) * s, from.y - (6 + rand(i + 4) * 22 * k) * s, (9 + rand(i + 7) * 13) * s * (.6 + k * .6), 0, 7); c.fill() }
         c.globalAlpha = 1
+        const say = LINES.filter(([at]) => t > at).at(-1)
+        if (say) prompt(c, w, h, say[1], t - say[0])
       }
-      if (up && t < this.arrive) for (let i = 0; i < 7; i++) { // other clouds going by
-        c.save(); c.translate(rand(i + 2) * w, -160 + ((up * 1.5 - i * .17) * h * 1.3)); const k = .7 + rand(i + 6) * .9; c.scale(k, k); cloud(c, '#fff', '#c3ddf6'); c.restore()
-      }
-      // the camera follows the cloud up, so it only drifts to the middle of the screen
-      const cy = -140 * s + drop * (floor - 230 * s + 140 * s) + clunk * 62 * s - up * (floor - h * .55)
-      const boxY = cy + 168 * s
-      const x = from.x + up * (w / 2 - from.x)
-      if (t < 1.05) { c.save(); c.translate(from.x, floor); c.scale(from.size, from.size); cat(c, { step: 0, moving: false, air: 0, t: 1, look: 0 }); c.restore() }
-      if (t < this.arrive) {
-        c.save(); c.translate(x, cy); c.rotate(sway); c.strokeStyle = '#46557f'; c.lineWidth = 2.5 * s
-        c.beginPath(); c.moveTo(-20 * s, 0); c.lineTo(-52 * s, 84 * s); c.moveTo(20 * s, 0); c.lineTo(52 * s, 84 * s); c.stroke()
-        c.translate(0, boxY - cy); c.scale(s, s); container(c, clunk); c.restore()
-        c.save(); c.translate(x, cy); c.scale(s * 1.25, s * 1.25 * (1 + Math.sin(t * 6) * .02)); cloud(c, '#fff', '#d6e6fa'); c.restore()
-      }
-      // up through the cloud layer, and out of the top of it
-      const rise = span(t, 2.1, 3.25), clear = span(t, this.arrive, this.end)
+      // a bank of cloud comes down over the screen, then carries on past
+      const rise = span(t, 4.05, 4.72)
       if (rise > 0) {
-        // a bank of cloud comes down over the screen, then carries on past
         const n = 9, gap = w / (n - 1), puff = Math.max(gap * .72, 70)
         const low = -puff * 2 + rise * (h + puff * 3.4), high = clear * (h + puff * 4) - puff * 2.2
         c.fillStyle = '#fff'; c.beginPath(); c.rect(0, high, w, Math.max(0, low - high))
@@ -117,6 +116,66 @@ const SCENES: Record<Kind, Scene> = {
       }
     },
   },
+}
+
+const LINES: [number, string][] = [[.1, 'docker build -t cat .'], [1.5, 'docker push cat:latest'], [2.75, 'kubectl scale cat --replicas=99']]
+
+/** 0 to 1 with a bounce past the end. */
+const spring = (t: number) => (t <= 0 ? 0 : 1 - Math.exp(-t * 9) * Math.cos(t * 17))
+
+/** A command being typed, so you know who to blame. */
+function prompt(c: C, w: number, h: number, text: string, t: number) {
+  const size = Math.min(20, w / 25), full = `$ ${text}`, shown = full.slice(0, 2 + Math.floor(t * 45))
+  c.font = `700 ${size}px ui-monospace, Menlo, monospace`; c.textAlign = 'left'
+  const wide = c.measureText(full).width + size * 2.4, x = (w - wide) / 2, y = h * .13
+  c.fillStyle = '#16183c'; c.fillRect(x, y, wide, size * 2.4)
+  c.fillStyle = '#8ee6a8'; c.fillText(shown + (t % .5 < .28 ? '\u2588' : ''), x + size, y + size * 1.55)
+}
+
+interface Rig { t: number; pop: number; squash: number; slack: number; strain: number; stamp: number; label: string; color: number; sway: number }
+
+/** A cloud carrying a container with a cat in it. Origin at the middle of the bottom of the box. slack: extra rope. */
+function rig(c: C, o: Rig) {
+  const top = -192 - o.slack, bob = Math.sin(o.t * 6) * 2
+  c.save(); c.translate(0, top); c.rotate(o.sway); c.translate(0, -top)
+  c.strokeStyle = '#46557f'; c.lineWidth = 2.5
+  c.beginPath(); for (const d of [-1, 1]) { c.moveTo(d * 20, top); c.lineTo(d * 52, -84 * (1 - o.squash)) } c.stroke()
+  c.save(); c.scale(1 + o.squash, 1 - o.squash)
+  if (o.pop > 0) { c.save(); c.beginPath(); c.rect(-70, -190, 140, 130); c.clip(); c.translate(-6, 30 - o.pop * 64); cat(c, { step: 0, moving: false, air: 0, t: o.t, look: Math.sin(o.t * 4) * 2.4 }); c.restore() }
+  container(c, o.label, o.color)
+  if (o.stamp > 0) {
+    c.save(); c.translate(4, -20); c.rotate(-.16); const k = 3 - o.stamp * 2; c.scale(k, k); c.globalAlpha *= o.stamp
+    c.fillStyle = '#fff'; c.fillRect(-46, -14, 92, 27); c.strokeStyle = c.fillStyle = '#c8264f'; c.lineWidth = 3; c.strokeRect(-46, -14, 92, 27)
+    c.font = '400 15px Dela, sans-serif'; c.textAlign = 'center'; c.fillText('SHIPPED', 0, 5.5); c.restore()
+  }
+  c.restore()
+  // the cloud: smug, until it has to lift something
+  const f = o.strain, shake = f * Math.sin(o.t * 80) * 1.6
+  c.translate(shake, top + bob); c.scale(1.25 + f * .1, 1.25 - f * .16); c.save(); c.scale(1.045, 1.07); cloud(c, '#a9cbee', '#a9cbee'); c.restore(); cloud(c, '#fff', '#c9def6')
+  c.fillStyle = `rgb(244 130 160/${.45 + f * .5})`; for (const d of [-1, 1]) { c.beginPath(); c.ellipse(d * 27, 7, 7 + f * 2, 4.5 + f * 2, 0, 0, 7); c.fill() }
+  c.strokeStyle = c.fillStyle = '#16264a'; c.lineWidth = 2.6; c.lineCap = c.lineJoin = 'round'
+  for (const d of [-1, 1]) {
+    c.beginPath()
+    if (f > .4) { c.moveTo(d * 19, -8); c.lineTo(d * 11, -3); c.lineTo(d * 19, 1); c.stroke() } else { c.ellipse(d * 15, -3, 3.2, o.t % 2.9 < .12 ? .6 : 4.6, 0, 0, 7); c.fill() }
+  }
+  c.beginPath(); if (f > .4) { c.moveTo(-7, 11); c.lineTo(-3, 8); c.lineTo(1, 11); c.lineTo(5, 8); c.lineTo(8, 11) } else c.arc(0, 4, 7, .35, 2.8)
+  c.stroke()
+  if (f > .4) { c.fillStyle = '#4a9fe8'; for (const d of [-1, 1]) { c.beginPath(); c.arc(d * (58 + (o.t * 60 % 16)), -26 - (o.t * 40 % 12), 3.4, 0, 7); c.fill() } }
+  c.restore()
+}
+
+/** One cat becomes ninety-nine, from the middle outwards. */
+function replicas(c: C, t: number, w: number, h: number, s: number) {
+  const q = Math.min(s * .62, w / 700), dx = 190 * q, dy = 262 * q, nx = Math.ceil(w / dx / 2) + 1, ny = Math.ceil(h / dy / 2) + 1
+  for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
+    const x = w / 2 + (i + (j & 1) * .5) * dx, y = h * .64 + j * dy, id = i * 31 + j * 57 + 900
+    const far = Math.hypot(x - w / 2, y - h * .64)
+    if (far < 150 * s || x < -dx || x > w + dx || y < 0 || y > h + dy) continue // the first cat keeps its space
+    const k = spring(t - far / Math.hypot(w, h) * 1.15 - rand(id) * .12)
+    if (!k) continue
+    c.save(); c.translate(x, y + Math.sin(t * 3 + id) * 5); c.scale(q * k, q * k)
+    rig(c, { t: t + rand(id) * 9, pop: 1, squash: 0, slack: 0, strain: 0, stamp: 0, label: `cat-${2 + id % 98}`, color: id % 4, sway: Math.sin(t * 4 + id) * .06 }); c.restore()
+  }
 }
 
 function Trip({ page }: { page: React.RefObject<HTMLDivElement | null> }) {

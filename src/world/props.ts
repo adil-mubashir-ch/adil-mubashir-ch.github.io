@@ -185,13 +185,13 @@ export function cloud(c: C, color: string, shade: string) {
   }
 }
 
-/** The shipping container. Origin at the middle of its bottom edge. shut: the ears only poke out once it has landed. */
-export function container(c: C, shut: number) {
-  const p: Pen = { c, ink: false }
-  if (shut > .5) { path(p, 'M-24-80L-19-103-6-82Z', '#14182b'); path(p, 'M24-80L19-103 6-82Z', '#14182b') }
-  box(p, -66, -84, 132, 84, 3, '#0f6fb8'); box(p, -61, -79, 122, 74, 2, '#1d8fe0')
-  c.fillStyle = 'rgb(9 60 110/.35)'; for (let x = -56; x < 58; x += 12) c.fillRect(x, -79, 5, 74)
-  box(p, -48, -60, 96, 34, 3, '#fff'); c.fillStyle = '#16264a'; c.font = '700 14.5px ui-monospace, Menlo, monospace'; c.textAlign = 'center'; c.fillText('cat:latest', 0, -38)
+const PAINT = [['#0f6fb8', '#1d8fe0'], ['#b53a66', '#e4628c'], ['#c97a12', '#f5a02f'], ['#2f7d55', '#4fae7c']]
+/** The shipping container. Origin at the middle of its bottom edge. */
+export function container(c: C, label: string, color: number) {
+  const p: Pen = { c, ink: false }, [edge, side] = PAINT[color]
+  box(p, -66, -84, 132, 84, 3, edge); box(p, -61, -79, 122, 74, 2, side)
+  c.fillStyle = 'rgb(9 30 60/.22)'; for (let x = -56; x < 58; x += 12) c.fillRect(x, -79, 5, 74)
+  box(p, -48, -70, 96, 32, 3, '#fff'); c.fillStyle = '#16264a'; c.font = '700 14.5px ui-monospace, Menlo, monospace'; c.textAlign = 'center'; c.fillText(label, 0, -49)
 }
 
 /** The cat in a spacesuit, floating. Origin in the middle of the body. */
