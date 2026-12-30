@@ -13,6 +13,7 @@ const TITLES: Record<string, string> = {
   '/art': 'Art',
   '/writing': 'Writing',
   '/learning': 'Learning',
+  '/cat': 'Buji the cat',
   '/from-scratch': 'From scratch',
   '/architect': 'Architect’s path',
   '/blog/llm-raspberry-pi-zero-2w': 'Running a Local LLM on a Raspberry Pi Zero 2 W',
@@ -52,6 +53,7 @@ function Layout() {
             <NavLink to="/art">Art</NavLink>
             <NavLink to="/writing">Writing</NavLink>
             <NavLink to="/learning" className={({ isActive }) => (isActive || page === 'from-scratch' || page === 'architect' ? 'active' : '')}>Learning</NavLink>
+            <NavLink to="/cat">Cat</NavLink>
           </nav>
         </div>
       </header>
@@ -70,7 +72,7 @@ function Layout() {
           </ul>
         </div>
       </footer>
-      {!home && <Trail key={pathname} page={page} />}
+      {!home && page !== 'cat' && <Trail key={pathname} page={page} />}
     </div>
     <Trip page={box} />
     </>

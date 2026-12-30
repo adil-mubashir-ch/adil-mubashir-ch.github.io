@@ -1,0 +1,19 @@
+{
+  "name": "cat-mind",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "CAT", "class_name": "Cat" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Cat"] }],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": { "ORIGINS": "https://adil-mubashir-ch.github.io" },
+  "env": {
+    // For this computer only. AI is left out on purpose: he runs on habit, and no Cloudflare login is needed.
+    "dev": {
+      "durable_objects": { "bindings": [{ "name": "CAT", "class_name": "Cat" }] },
+      "vars": { "ORIGINS": "http://localhost:5173 http://localhost:5199" }
+    }
+  }
+}

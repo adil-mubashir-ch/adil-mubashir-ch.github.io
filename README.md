@@ -35,6 +35,19 @@ Only `done` is needed. The ids are in `src/learn/course.ts`, which `scripts/lear
 
 The trips between pages are drawn by `src/world/Trip.tsx` (black hole, cloud, the jump home) and `src/world/short.ts` (work, videos, games, art, writing).
 
+## The cat's mind
+
+`/#/cat` shows one cat that everybody shares. Its mind is a small Cloudflare Worker in `mind/`, separate from the site:
+
+- `mind/src/persona.ts`: its name and personality
+- `mind/src/life.ts`: its needs, the things it can do and the question put to the language model
+- `mind/src/index.ts`: remembers everything, thinks each time the cat finishes something, and answers the site
+- `src/world/den.ts` and `src/pages/Cat.tsx` draw it, and `src/world/mind.ts` holds the Worker's address
+
+It stops asking the model at 8,000 neurons a day (the free plan gives 10,000) and carries on by habit until the next day.
+
+In `mind/`: `npm install`, then `npm test`, `npm run dev` (no login or AI needed) and `npm run deploy`.
+
 ## Running and publishing
 
 - `npm run dev` runs it locally

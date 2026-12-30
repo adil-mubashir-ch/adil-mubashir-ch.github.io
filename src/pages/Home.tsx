@@ -73,6 +73,12 @@ function Home({ at }: { at?: string }) {
       </section>
 
       <section className="wrap block">
+        <h2>Buji lives here</h2>
+        <p className="lead">The cat has a name, and a life of its own. When you leave, Buji stays, gets hungry, paints, naps, and keeps a diary about it.</p>
+        <p className="lead"><Link className="go" to="/cat">See what Buji is doing</Link></p>
+      </section>
+
+      <section className="wrap block">
         <h2>Writing</h2>
         <Posts />
       </section>
