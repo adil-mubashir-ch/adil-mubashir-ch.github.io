@@ -3,11 +3,15 @@ import { Posts, VideoCard } from '../components/Bits'
 import Walk from '../world/Walk'
 import { LATEST } from '../data/videos'
 import { ART } from '../data/art'
+import { BLOCKS, CHAPTERS } from '../learn/course'
+import { useProgress } from '../learn/progress'
+import { Door } from '../world/Door'
 
-function Home() {
+function Home({ at }: { at?: string }) {
+  const p = useProgress()
   return (
     <>
-      <Walk />
+      <Walk at={at} />
 
       <section className="wrap day">
         <img className="portrait" src="/adil-photo.png" width="720" height="720" alt="Adil Mubashir Chaudhry" />
@@ -48,6 +52,23 @@ function Home() {
             ))}
           </ul>
           <p><Link className="go" to="/art">Open the gallery</Link></p>
+        </div>
+      </section>
+
+      <section className="wrap block">
+        <h2>What I’m learning</h2>
+        <p className="lead">Two long courses I’m working through in public. The counts update as I finish things.</p>
+        <div className="doors">
+          <Door kind="hole" className="door to-hole">
+            <strong>C++ from scratch</strong>
+            <span>Pictures, physics and a black hole, with every line typed by me.</span>
+            <b>{Object.keys(p.cpp).length} of {CHAPTERS.flatMap((c) => c.builds).length} built</b>
+          </Door>
+          <Door kind="cloud" className="door to-cloud">
+            <strong>Architect’s path</strong>
+            <span>Databases, queues, Kubernetes, agents and four clouds.</span>
+            <b>{Object.keys(p.architect).length} of {BLOCKS.flatMap((x) => x.quests).length} done</b>
+          </Door>
         </div>
       </section>
 

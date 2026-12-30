@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Swatches } from '../components/Bits'
 import { LINKS } from '../data/links'
 import { World, type View } from './engine'
+import { Door } from './Door'
 import { STOPS } from './stops'
 
 // The card you're leaving shrinks down into its tag on the line at the bottom.
@@ -23,7 +24,8 @@ function fold(card: HTMLElement | null, next: number) {
   ).onfinish = () => ghost.remove()
 }
 
-function Walk() {
+/** at: the stop to open on, by id. */
+function Walk({ at }: { at?: string }) {
   const hero = useRef<HTMLElement>(null)
   const el = useRef<HTMLCanvasElement>(null)
   const title = useRef<HTMLDivElement>(null)
@@ -68,6 +70,12 @@ function Walk() {
     return () => { removeEventListener('keydown', press); removeEventListener('keyup', lift); removeEventListener('blur', drop); size.disconnect(); w.destroy(); document.documentElement.classList.remove('dusk'); world.current = null }
   }, [])
 
+  useEffect(() => {
+    const i = STOPS.findIndex((s) => s.id === at)
+    if (i >= 0) world.current?.arrive(i)
+  }, [at])
+
+  const leave = () => { const w = world.current; if (!w || calm) return; w.pause(); const from = w.catSpot(); w.away = true; return from }
   const play = (i: number) => {
     const n = world.current!.press(i), lines = STOPS[i].says
     setSaid(lines[(n - 1) % lines.length])
@@ -113,11 +121,11 @@ function Walk() {
             <h2>{stop.title}</h2>
             <p>{stop.text}</p>
             <p className="card-go">
-              {stop.to ? <Link className="go" to={stop.to}>{stop.link}</Link> : <a className="go" href={`mailto:${LINKS.email}`}>{stop.link}</a>}
+              {stop.doors ? stop.doors.map(([kind, name]) => <Door key={kind} className="go" kind={kind} from={leave}>{name}</Door>) : stop.to ? <Link className="go" to={stop.to}>{stop.link}</Link> : <a className="go" href={`mailto:${LINKS.email}`}>{stop.link}</a>}
               <button type="button" className="plain" onClick={() => play(view.at)}>{stop.toy}</button>
             </p>
             {said && <p className="said">{said}</p>}
-            {done && !stop.to && <p className="said">You painted the whole thing. <button type="button" className="plain" onClick={() => world.current?.blank()}>Start on fresh paper</button></p>}
+            {done && stop.id === 'hello' && <p className="said">You painted the whole thing. <button type="button" className="plain" onClick={() => world.current?.blank()}>Start on fresh paper</button></p>}
             <div className="card-foot">
               <Swatches colors={stop.colors} />
               {(view.tour || view.ahead) && (

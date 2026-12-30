@@ -156,7 +156,60 @@ const mail: Prop = (p, { t, n }) => {
   c.save(); c.translate(34, -176); c.rotate(open ? 0 : 1.57); box(p, -4, -34, 8, 40, 2, '#ffcf33'); box(p, -4, -36, 28, 18, 2, '#ffcf33'); c.restore()
 }
 
-export const PROPS: Prop[] = [press, dog, flop, easel, pi, mail]
+// A signpost with one arm to the black hole and one to the cloud. A press spins it.
+const sign: Prop = (p, { t, k }) => {
+  const c = p.c, flip = Math.cos(k * Math.PI * 4)
+  box(p, -8, -286, 16, 286, 4, '#7c4c28'); dot(p, 0, -290, 13, '#ffcf33')
+  const arm = (y: number, way: number, color: string, word: string, ink: string) => {
+    c.save(); c.translate(0, y); c.scale(way * (Math.abs(flip) < .06 ? .06 : flip), 1); c.rotate(-.05)
+    path(p, 'M-34-26H104L132 0 104 26H-34Z', color)
+    c.restore()
+    if (!p.ink && k < .05) { c.save(); c.translate(way * 44, y - way * 2); c.rotate(-.05 * way); c.fillStyle = ink; c.font = '700 25px Zen, sans-serif'; c.textAlign = 'center'; c.fillText(word, 0, 9); c.restore() }
+  }
+  arm(-236, -1, '#16183c', 'C++', '#fff'); arm(-172, 1, '#fff', 'Cloud', '#16264a')
+  // a small sample of each
+  c.save(); c.translate(-104, -318 + Math.sin(t * 1.4) * 5); c.rotate(-.25)
+  c.save(); c.scale(1, .3); c.beginPath(); c.arc(0, 0, 40, 0, 7); line(p, '#ffb25a', 11); c.restore()
+  dot(p, 0, 0, 19, '#0b0d1f'); c.beginPath(); c.ellipse(0, 0, 40, 12, 0, .3, 2.84); line(p, '#ffd9a0', 6); c.restore()
+  c.save(); c.translate(106 + Math.sin(t * .8) * 8, -232); c.scale(.62, .62); cloud(c, p.ink ? PAPER : '#fff', p.ink ? '#dfe5f2' : '#d6e6fa'); c.restore()
+}
+
+export const PROPS: Prop[] = [press, dog, flop, easel, pi, sign, mail]
+
+/** A cloud about 140 wide, middle at the origin. */
+export function cloud(c: C, color: string, shade: string) {
+  for (const [col, dy] of [[shade, 7], [color, 0]] as const) {
+    c.fillStyle = col; c.beginPath()
+    for (const [x, y, r] of [[-46, 4, 24], [-18, -14, 30], [20, -10, 27], [48, 6, 22], [0, 10, 26]]) { c.moveTo(x + r, y + dy); c.arc(x, y + dy, r, 0, 7) }
+    c.fill()
+  }
+}
+
+/** The shipping container. Origin at the middle of its bottom edge. shut: the ears only poke out once it has landed. */
+export function container(c: C, shut: number) {
+  const p: Pen = { c, ink: false }
+  if (shut > .5) { path(p, 'M-24-80L-19-103-6-82Z', '#14182b'); path(p, 'M24-80L19-103 6-82Z', '#14182b') }
+  box(p, -66, -84, 132, 84, 3, '#0f6fb8'); box(p, -61, -79, 122, 74, 2, '#1d8fe0')
+  c.fillStyle = 'rgb(9 60 110/.35)'; for (let x = -56; x < 58; x += 12) c.fillRect(x, -79, 5, 74)
+  box(p, -48, -60, 96, 34, 3, '#fff'); c.fillStyle = '#16264a'; c.font = '700 14.5px ui-monospace, Menlo, monospace'; c.textAlign = 'center'; c.fillText('cat:latest', 0, -38)
+}
+
+/** The cat in a spacesuit, floating. Origin in the middle of the body. */
+export function astronaut(c: C, t: number) {
+  const p: Pen = { c, ink: false }, a = Math.sin(t * 1.3) * 4, b = Math.cos(t * 1.1) * 4
+  c.beginPath(); c.moveTo(-24, 4); c.bezierCurveTo(-46, 8, -50, -10 + a, -62, -14 + a); line(p, '#8a96c8', 6)
+  box(p, -22, -24, 40, 18, 7, '#9aa6d6')
+  for (const [x, dx, w] of [[-18, -8, a], [-8, -2, b], [12, 6, -a], [20, 12, -b]]) { c.beginPath(); c.moveTo(x, 8); c.lineTo(x + dx + w * .6, 25 + w * .4); line(p, '#eef1fb', 10); dot(p, x + dx + w * .6, 27 + w * .4, 5.5, '#f9d45c') }
+  c.beginPath(); c.ellipse(0, 0, 32, 16, 0, 0, 7); fill(p, '#eef1fb'); box(p, -6, -5, 14, 9, 2, '#e4628c')
+  c.save(); c.translate(34, -18); dot(p, 0, 0, 27, '#3d4a94')
+  path(p, 'M-15-2L-14-22-4-13Z', '#14182b'); path(p, 'M15-2L14-22 4-13Z', '#14182b')
+  c.beginPath(); c.ellipse(0, 1, 16.5, 14, 0, 0, 7); fill(p, '#14182b')
+  for (const d of [-6.4, 6.4]) { c.save(); c.translate(d, 0); c.scale(1, t % 4.1 < .13 ? .12 : 1); dot(p, 0, 0, 4, '#ffd94a'); c.beginPath(); c.ellipse(.8, 0, 1.4, 3.1, 0, 0, 7); c.fillStyle = '#14182b'; c.fill(); c.restore() }
+  dot(p, 1, 7, 1.7, '#e98aa6')
+  c.beginPath(); c.arc(0, 0, 27, 0, 7); c.strokeStyle = '#eef1fb'; c.lineWidth = 4; c.stroke()
+  c.beginPath(); c.arc(0, 0, 20, 3.5, 4.5); c.strokeStyle = 'rgb(255 255 255/.7)'; c.lineWidth = 3; c.stroke()
+  c.restore()
+}
 
 /** The cat from the sunflower painting. Origin at the feet, facing right. */
 export function cat(c: C, o: { step: number; moving: boolean; air: number; t: number; look: number }) {

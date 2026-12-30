@@ -18,6 +18,23 @@ The walk itself is in `src/world`: `engine.ts` moves the cat and spreads the pai
 
 On the other pages, `src/components/Trail.tsx` draws the character that follows your scrolling. `PAGES` at the top picks who and which colours.
 
+## Learning progress
+
+`public/progress.json` is what the two learning pages (`/#/from-scratch` and `/#/architect`) show. The live site reads it from the `main` branch, so changing it on GitHub is enough: the pages catch up within about five minutes, with no build. Add a line when something is finished, and set `updated`:
+
+```json
+{
+  "updated": "2027-01-02",
+  "cpp": { "c0s": { "done": "2027-01-02", "link": "https://youtu.be/...", "note": "One short public line" } },
+  "architect": { "w1q1": { "done": "2027-01-02" } },
+  "exams": { "aws-saa": { "done": "2027-06-01", "link": "https://..." } }
+}
+```
+
+Only `done` is needed. The ids are in `src/learn/course.ts`, which `scripts/learning.mjs` rebuilds from the course folders.
+
+The ways in are drawn by `src/world/Trip.tsx`.
+
 ## Running and publishing
 
 - `npm run dev` runs it locally

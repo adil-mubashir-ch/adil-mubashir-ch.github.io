@@ -1,3 +1,5 @@
+import type { Kind } from './travel'
+
 export interface Stop {
   id: string
   label: string
@@ -6,13 +8,14 @@ export interface Stop {
   text: string
   to?: string
   link: string
+  doors?: [Kind, string][]   // instead of link: ways into the learning pages
   toy: string      // label of the button that plays with the prop
   says: string[]   // what comes back, one line per press
 }
 
 export const FIRST = 1100
 export const GAP = 1500
-export const WORLD = 9600
+export const WORLD = 11100
 export const stopX = (i: number) => FIRST + i * GAP
 
 export const STOPS: Stop[] = [
@@ -55,6 +58,14 @@ export const STOPS: Stop[] = [
     to: '/writing', link: 'Read the posts',
     toy: 'Switch the numbers',
     says: ['8-bit numbers: 47.9 tokens a second.', '32-bit numbers: 24.5 tokens a second.'],
+  },
+  {
+    id: 'learning', label: 'Learning', colors: ['#16183c', '#ffb25a', '#1d8fe0', '#8fc7f5'],
+    title: 'Still learning',
+    text: 'I’m going back to C++ until I can build a black hole, and working through everything an AI architect should know. Pick a way in. The cat goes first.',
+    link: '', doors: [['hole', 'C++ from scratch'], ['cloud', 'Architect’s path']],
+    toy: 'Spin the signpost',
+    says: ['Left: a black hole. Light bends properly round it.', 'Right: a cloud. The cat has been containerised for this.'],
   },
   {
     id: 'hello', label: 'Say hello', colors: ['#2b2a6b', '#7a63c7', '#d9b3f0', '#f2a0c4'],

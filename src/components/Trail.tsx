@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react'
-import { cat, dog, dot, floppy, line, path, type C, type Pen } from '../world/props'
+import { astronaut, cat, cloud, dog, dot, floppy, line, path, type C, type Pen } from '../world/props'
 
 // Someone small walks along the bottom of the screen as you scroll, and paints a line behind them.
 // Scroll back up and they turn round and roll it up again.
-type Who = 'cat' | 'dog' | 'flop' | 'brush' | 'pencil'
+type Who = 'astronaut' | 'cloud' | 'cat' | 'dog' | 'flop' | 'brush' | 'pencil'
 const PAGES: Record<string, { who: Who; colors: string[] }> = {
   work: { who: 'cat', colors: ['#4a9fe8', '#8fc7f5', '#d9a6dd', '#f5c22f'] },
   videos: { who: 'dog', colors: ['#7fae3c', '#a9c94f', '#f9d45c', '#e4628c'] },
   games: { who: 'flop', colors: ['#17b0a0', '#ffb25a', '#ff8a3c', '#fff6e4'] },
   art: { who: 'brush', colors: ['#14ade8', '#55a866', '#ffcf33', '#e4628c'] },
+  'from-scratch': { who: 'astronaut', colors: ['#ffd9a0', '#f58fb4', '#9aa9ff', '#fff'] },
+  architect: { who: 'cloud', colors: ['#d9ecfc', '#b3d6f5'] },
   writing: { who: 'pencil', colors: ['#6f82dc', '#6f82dc'] },
 }
 const TALL = 88
@@ -63,6 +65,30 @@ function draw(c: C, w: number, x: number, dir: number, step: number, moving: boo
     path(p, 'M0 0L-4-11H4Z', '#f3d9b1'); path(p, 'M0 0L-1.5-4H1.5Z', '#16264a')
     path(p, 'M-4-11H4V-44H-4Z', '#f5c22f'); path(p, 'M-1.3-11H1.3V-44H-1.3Z', '#ffdf73')
     path(p, 'M-4-44H4V-48H-4Z', '#c3cad8'); path(p, 'M-4-48H4V-53Q0-56-4-53Z', '#e4628c')
+    return
+  }
+  if (who === 'astronaut') {
+    // a line of stars, joined up like a constellation
+    const at = (i: number) => [12 + i * 54 + rand(i) * 22, 30 + rand(i + 70) * 40] as const
+    c.strokeStyle = 'rgb(154 169 255/.45)'; c.lineWidth = 1.2; c.beginPath()
+    for (let i = 0; at(i)[0] < x - 30; i++) c.lineTo(...at(i))
+    c.stroke()
+    for (let i = 0; at(i)[0] < x - 30; i++) {
+      const [sx, sy] = at(i), r = (3 + rand(i + 4) * 4) * Math.min(1, (x - 30 - sx) / 60)
+      c.fillStyle = colors[i % 4]; c.beginPath()
+      for (let k = 0; k < 8; k++) { const q = k & 1 ? r * .35 : r; c.lineTo(sx + Math.cos(k * .785) * q, sy + Math.sin(k * .785) * q) }
+      c.fill()
+    }
+    c.translate(x, 46 + Math.sin(step * .35) * 6); c.scale(dir * .72, .72); c.rotate(-.12 + Math.sin(step * .25) * .14); astronaut(c, step * .4 + 1)
+    return
+  }
+  if (who === 'cloud') {
+    for (let i = 0; i * 64 < x - 50; i++) {
+      const px = 10 + i * 64 + rand(i) * 24, k = Math.min(1, (x - 40 - px) / 90) * (.16 + rand(i + 3) * .14)
+      if (k > 0) { c.save(); c.translate(px, TALL - 14 - rand(i + 6) * 20); c.scale(k, k); cloud(c, colors[0], colors[1]); c.restore() }
+    }
+    c.translate(x, TALL - 24 + Math.sin(step * .3) * 3); c.save(); c.translate(-2 * dir, -8); c.scale(dir * .52, .52); cat(c, { step: 0, moving: false, air: 0, t: 1 + step * .1, look: 0 }); c.restore()
+    c.scale(.5, .5); cloud(c, '#cfe6fb', '#93c4ee')
     return
   }
   stroke(c, x, colors, w, who === 'brush' ? 13 : 5)

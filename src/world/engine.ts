@@ -19,9 +19,10 @@ const saved: { x: number; painted: boolean[]; bg?: HTMLCanvasElement; ground?: H
   x: HOME, painted: STOPS.map(() => false), moved: false,
 }
 
-const GRASS = ['#6fa53a', '#8cbb45', '#e8cf8d', '#6b9a3f', '#4f9a72', '#33357f']
-const DEEP = ['#4d7f2a', '#6a9a30', '#d4b36a', '#4c7a2e', '#35755a', '#222458']
-const FLOWERS = [['#fff', '#d9a6dd'], ['#f58fb4', '#c98be0'], ['#ffc52e', '#ffb300'], ['#e4628c', '#6d5ae0'], ['#c9f0d8', '#fff'], ['#e6d2ff', '#b9c8ff']]
+const GRASS = ['#6fa53a', '#8cbb45', '#e8cf8d', '#6b9a3f', '#4f9a72', '#3f7f95', '#33357f']
+const DEEP = ['#4d7f2a', '#6a9a30', '#d4b36a', '#4c7a2e', '#35755a', '#2a5570', '#222458']
+const END = STOPS.length - 1
+const FLOWERS = [['#fff', '#d9a6dd'], ['#f58fb4', '#c98be0'], ['#ffc52e', '#ffb300'], ['#e4628c', '#6d5ae0'], ['#c9f0d8', '#fff'], ['#bfe6ff', '#f7d9ff'], ['#e6d2ff', '#b9c8ff']]
 
 export const groundY = (x: number) => BASE + Math.sin(x / 420) * 16 + Math.sin(x / 173 + 2) * 7
 
@@ -72,6 +73,8 @@ export class World {
   private onFrame: (walked: number, night: boolean) => void
   /** While this says yes, the guided walk waits at the stop it is on. */
   busy = () => false
+  /** Off on a trip: don't draw it here too. */
+  away = false
   keys = { left: false, right: false }
 
   constructor(el: HTMLCanvasElement, onView: (v: View) => void, onFrame: (walked: number, night: boolean) => void) {
@@ -111,6 +114,17 @@ export class World {
     if (!this.calm) this.tour = { i, wait: readTime(i) } // with reduced motion it goes one stop per press
   }
   pause() { this.tour = null; this.target = null }
+  /** Turn up close to a stop and walk the last bit. */
+  arrive(i: number) {
+    const x = this.spot(i)
+    if (Math.abs(saved.x - x) > 900) { saved.x = x - 420; this.cam = this.wantCam(); this.lastStamp = -999 }
+    this.goTo(i)
+  }
+  /** The cat's feet, in screen pixels. */
+  catSpot() {
+    const r = this.el.getBoundingClientRect(), k = r.height / H
+    return { x: r.left + (saved.x - this.cam) * k, y: r.top + (groundY(saved.x) - this.y) * k, size: 1.15 * k }
+  }
   goHome() { this.walkTo(HOME) }
   jump() { if (this.y === 0) this.vy = 780 }
   press(i: number) {
@@ -202,7 +216,7 @@ export class World {
       this.at = at; this.told = told
       this.onView({ at, moved: saved.moved, painted: saved.painted, tour, ahead })
     }
-    this.onFrame((this.cam - this.wantCam(HOME)) * this.el.clientHeight / H, saved.painted[5] && !this.waves.length && saved.x > stopX(5) - 600)
+    this.onFrame((this.cam - this.wantCam(HOME)) * this.el.clientHeight / H, saved.painted[END] && !this.waves.length && saved.x > stopX(END) - 600)
   }
   private told = ''
 
@@ -232,6 +246,7 @@ export class World {
     wash(() => scene(l, false), this.groundMask, this.cam)
 
     c.setTransform(s, 0, 0, s, -this.cam * s, 0)
+    if (this.away) return
     const gy = groundY(saved.x)
     c.fillStyle = 'rgb(20 24 43/.22)'; c.beginPath(); c.ellipse(saved.x, gy + 3, 34 - this.y / 14, 6, 0, 0, 7); c.fill()
     c.translate(saved.x, gy - this.y); c.scale(this.dir * 1.15, 1.15)
@@ -260,8 +275,8 @@ export class World {
       for (let x = a; x <= b + 20; x += 20) c.lineTo(x, groundY(x) + dy + Math.sin(x / 90 + wob) * (dy ? 7 : 0))
       c.lineTo(b + 20, H + 10); c.closePath()
       if (p.ink) { fill(p, '#fff', 2.5); return }
-      const g = c.createLinearGradient(stopX(0), 0, stopX(5), 0)
-      colors.forEach((col, i) => { g.addColorStop(Math.max(0, i / 5 - .05), col); g.addColorStop(Math.min(1, i / 5 + .05), col) })
+      const g = c.createLinearGradient(stopX(0), 0, stopX(END), 0)
+      colors.forEach((col, i) => { g.addColorStop(Math.max(0, i / END - .04), col); g.addColorStop(Math.min(1, i / END + .04), col) })
       c.fillStyle = g; c.fill()
     }
     hill(0, GRASS, 0)
@@ -282,7 +297,7 @@ export class World {
     for (let i = Math.floor((a - 60) / gap); i * gap < b + 60; i++) {
       const r = rand(i + row * 999), x = i * gap + r * 30
       if (!row && STOPS.some((_, n) => Math.abs(x - stopX(n)) < 150)) continue
-      const zone = Math.max(0, Math.min(5, Math.round((x - stopX(0)) / 1500 + (rand(i + 5) - .5) * .25)))
+      const zone = Math.max(0, Math.min(END, Math.round((x - stopX(0)) / 1500 + (rand(i + 5) - .5) * .25)))
       const y = groundY(x) + (row ? 84 + r * 30 : 6 + r * 34), h = (row ? 40 : 20) + rand(i + 77) * (row ? 34 : 20)
       const sway = this.calm ? 0 : Math.sin(this.t * 1.5 + x / 80) * h * .07
       const near = Math.max(0, 1 - Math.abs(x - saved.x) / 60) * Math.sign(x - saved.x) * 12

@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { LINKS } from '../data/links'
 import Trail from './Trail'
+import Trip from '../world/Trip'
 
 const TITLES: Record<string, string> = {
   '/work': 'Work',
@@ -9,12 +10,18 @@ const TITLES: Record<string, string> = {
   '/games': 'Games',
   '/art': 'Art',
   '/writing': 'Writing',
+  '/learning': 'Learning',
+  '/from-scratch': 'From scratch',
+  '/architect': 'Architect’s path',
   '/blog/llm-raspberry-pi-zero-2w': 'Running a Local LLM on a Raspberry Pi Zero 2 W',
   '/blog/why-4-cores-arent-4x-faster': 'Why 4 Cores Aren’t 4x Faster',
 }
 
 function Layout() {
   const { pathname } = useLocation()
+  const box = useRef<HTMLDivElement>(null)
+  const home = !(pathname in TITLES) || pathname === '/learning'
+  const page = home ? '' : pathname.split('/')[1]
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -24,7 +31,8 @@ function Layout() {
 
   return (
     <>
-      <header className={pathname in TITLES ? 'top' : 'top over'}>
+    <div className={`page ${page}`} ref={box}>
+      <header className={home ? 'top over' : 'top'}>
         <div className="wrap">
           <Link className="name" to="/">Adil Mubashir</Link>
           <nav aria-label="Site">
@@ -33,10 +41,11 @@ function Layout() {
             <NavLink to="/games">Games</NavLink>
             <NavLink to="/art">Art</NavLink>
             <NavLink to="/writing">Writing</NavLink>
+            <NavLink to="/learning" className={({ isActive }) => (isActive || page === 'from-scratch' || page === 'architect' ? 'active' : '')}>Learning</NavLink>
           </nav>
         </div>
       </header>
-      <main id="main" data-page={pathname.split('/')[1]}><Outlet /></main>
+      <main id="main" data-page={page}><Outlet /></main>
       <footer className="night">
         <div className="wrap">
           <h2>Come say hello</h2>
@@ -51,7 +60,9 @@ function Layout() {
           </ul>
         </div>
       </footer>
-      {pathname in TITLES && <Trail key={pathname} page={pathname.split('/')[1]} />}
+      {!home && <Trail key={pathname} page={page} />}
+    </div>
+    <Trip page={box} />
     </>
   )
 }
