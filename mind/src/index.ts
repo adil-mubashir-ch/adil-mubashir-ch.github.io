@@ -34,6 +34,9 @@ export class Cat extends DurableObject<Env> {
         sql.exec("ALTER TABLE memory ADD COLUMN kind TEXT NOT NULL DEFAULT 'thought'")
         sql.exec("UPDATE memory SET kind = 'gift' WHERE text LIKE '%visitor%left%'")
       }
+      // This fish came just before presents were always kept. Once the diary page is 60 days old this does nothing.
+      sql.exec(`INSERT INTO memory (at, text, kind) SELECT at, ?1, 'gift' FROM diary
+        WHERE because LIKE '%fish from Germany%' AND NOT EXISTS (SELECT 1 FROM memory WHERE text = ?1) ORDER BY at LIMIT 1`, thanks('fish', ' in Germany'))
       this.life = { ...birth(Date.now()), ...await ctx.storage.get<Life>('life') }   // anything added since he was saved starts fresh
       this.spent = await ctx.storage.get<Spent>('spent') ?? { day: '', neurons: 0, thoughts: 0, acts: 0 }
       await this.wake()
