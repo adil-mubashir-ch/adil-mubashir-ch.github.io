@@ -4,6 +4,7 @@ import Walk from '../world/Walk'
 import { LATEST } from '../data/videos'
 import { ART } from '../data/art'
 import { BLOCKS, CHAPTERS } from '../learn/course'
+import { ALL_EDGE, ALL_ROBOTS } from '../learn/tracks'
 import { useProgress } from '../learn/progress'
 import { Door } from '../world/Door'
 
@@ -57,7 +58,7 @@ function Home({ at }: { at?: string }) {
 
       <section className="wrap block">
         <h2>What I’m learning</h2>
-        <p className="lead">Two long courses I’m working through in public. The counts update as I finish things.</p>
+        <p className="lead">Four long roads I’m walking in public. The counts update as I finish things.</p>
         <div className="doors">
           <Door kind="hole" className="door to-hole">
             <strong>C++ from scratch</strong>
@@ -68,6 +69,16 @@ function Home({ at }: { at?: string }) {
             <strong>Architect’s path</strong>
             <span>Databases, queues, Kubernetes, agents and four clouds.</span>
             <b>{Object.keys(p.architect).length} of {BLOCKS.flatMap((x) => x.quests).length} done</b>
+          </Door>
+          <Door kind="robots" className="door to-robots">
+            <strong>Robot school</strong>
+            <span>From the maths of one joint to robots that learn by watching.</span>
+            <b>{Object.keys(p.robots).length} of {ALL_ROBOTS.length} done</b>
+          </Door>
+          <Door kind="edge" className="door to-edge">
+            <strong>Tiny AI</strong>
+            <span>Models that fit on a chip, a Raspberry Pi and an Arduino.</span>
+            <b>{Object.keys(p.edge).length} of {ALL_EDGE.length} done</b>
           </Door>
         </div>
       </section>

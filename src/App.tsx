@@ -10,6 +10,8 @@ import Art from './pages/Art'
 import Writing from './pages/Writing'
 import FromScratch from './pages/FromScratch'
 import Architect from './pages/Architect'
+import Robots from './pages/Robots'
+import Edge from './pages/Edge'
 import Cat from './pages/Cat'
 
 function App() {
@@ -26,6 +28,8 @@ function App() {
           <Route path="/learning" element={<Home at="learning" />} />
           <Route path="/from-scratch" element={<FromScratch />} />
           <Route path="/architect" element={<Architect />} />
+          <Route path="/robots" element={<Robots />} />
+          <Route path="/edge" element={<Edge />} />
           <Route path="/cat" element={<Cat />} />
           <Route path="/blog/llm-raspberry-pi-zero-2w" element={<div className="post wrap"><BlogPost /></div>} />
           <Route path="/blog/why-4-cores-arent-4x-faster" element={<div className="post wrap"><BlogPostMemoryWall /></div>} />

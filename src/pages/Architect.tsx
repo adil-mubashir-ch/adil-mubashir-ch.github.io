@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { BLOCKS, EXAMS, ORDER, type Exam } from '../learn/course'
 import { Items, Pips } from '../learn/Items'
+import { Plan } from '../learn/Plan'
+import { lessons, SCALING } from '../learn/tracks'
 import { day, safe, useProgress, type Done } from '../learn/progress'
 import { Door } from '../world/Door'
 import { Floater } from '../world/Floater'
@@ -20,7 +22,7 @@ function covered(exam: Exam, done: Record<string, Done>) {
 }
 
 function Architect() {
-  const { architect: done, exams, updated } = useProgress()
+  const { architect: done, exams, scaling, updated } = useProgress()
   const next = QUESTS.find((q) => !done[q.id]), here = BLOCKS.find((b) => b.quests.some((q) => q.id === next?.id))
   const count = QUESTS.filter((q) => done[q.id]).length
   const [open, setOpen] = useState<Record<string, boolean>>({})
@@ -75,6 +77,12 @@ function Architect() {
             </div>
           </div>
         ))}
+      </section>
+
+      <section className="wrap block">
+        <h2>The book beside it</h2>
+        <p className="lead">What happens when one machine isn’t enough. I’m reading it next to the path, so it isn’t counted in the city.</p>
+        <Plan tracks={SCALING} done={scaling} next={Object.keys(scaling).length ? lessons(SCALING).find((q) => !scaling[q.id])?.id : undefined} />
       </section>
 
       <section className="tint">

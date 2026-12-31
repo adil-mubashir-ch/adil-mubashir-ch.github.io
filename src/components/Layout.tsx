@@ -16,9 +16,13 @@ const TITLES: Record<string, string> = {
   '/cat': 'Buji the cat',
   '/from-scratch': 'From scratch',
   '/architect': 'Architect’s path',
+  '/robots': 'Robot school',
+  '/edge': 'Tiny AI',
   '/blog/llm-raspberry-pi-zero-2w': 'Running a Local LLM on a Raspberry Pi Zero 2 W',
   '/blog/why-4-cores-arent-4x-faster': 'Why 4 Cores Aren’t 4x Faster',
 }
+
+const LEARNING = ['from-scratch', 'architect', 'robots', 'edge']
 
 function Layout() {
   const { pathname } = useLocation()
@@ -35,7 +39,7 @@ function Layout() {
   // Any link to one of these pages, wherever it is, takes the scenic route. New tabs still work as usual.
   const ride = (e: MouseEvent) => {
     const a = (e.target as Element).closest('a')
-    const kind = (['work', 'videos', 'games', 'art', 'writing'] as Page[]).find((k) => a?.getAttribute('href') === `#${ROADS[k]}`)
+    const kind = (['work', 'videos', 'games', 'art', 'writing', 'robots', 'edge'] as Page[]).find((k) => a?.getAttribute('href') === `#${ROADS[k]}`)
     if (!kind || pathname === ROADS[kind] || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault(); travel(kind)
   }
@@ -52,7 +56,7 @@ function Layout() {
             <NavLink to="/games">Games</NavLink>
             <NavLink to="/art">Art</NavLink>
             <NavLink to="/writing">Writing</NavLink>
-            <NavLink to="/learning" className={({ isActive }) => (isActive || page === 'from-scratch' || page === 'architect' ? 'active' : '')}>Learning</NavLink>
+            <NavLink to="/learning" className={({ isActive }) => (isActive || LEARNING.includes(page) ? 'active' : '')}>Learning</NavLink>
             <NavLink to="/cat">Cat</NavLink>
           </nav>
         </div>

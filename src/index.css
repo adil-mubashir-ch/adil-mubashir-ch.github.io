@@ -210,6 +210,8 @@ a:hover{text-decoration-thickness:3px}
 .leaving-space{background:var(--dawn,#0b0d1f)}
 .leaving-home{background:linear-gradient(#7cc0f4,#d6ebfd)}
 .leaving-work{background:linear-gradient(#a9d5f8,#e6f2fc)}
+.leaving-robots{background:#fff}
+.leaving-edge{background:#0f4a3c}
 .leaving body{background:none;overflow:hidden}
 .leaving .page{will-change:transform;overflow:clip;background:#fff;pointer-events:none}
 .leaving .page .trail{display:none}
@@ -220,6 +222,8 @@ a:hover{text-decoration-thickness:3px}
 .door:hover strong{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.15em}
 .to-hole{color:#fff;background:radial-gradient(circle at 76% 34%,#05060f 0 2.6rem,#ffe9c9 2.65rem 2.8rem,rgb(255 157 92/.75) 2.9rem,rgb(120 80 190/.5) 5rem,transparent 10rem),#0b0d1f}
 .to-cloud{background:linear-gradient(transparent 30%,rgb(255 255 255/.88) 72%),url(/art/hero.webp) 50% 12%/cover no-repeat}
+.to-robots{background:repeating-linear-gradient(-45deg,var(--ink) 0 1rem,#fff 1rem 2rem) 0 0/100% 1.1rem no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 130' fill='none' stroke-linecap='round'%3E%3Cpath d='M22 130l10-22h32l10 22z' fill='%2316264a'/%3E%3Cpath d='M48 108L72 48' stroke='%23e4628c' stroke-width='17'/%3E%3Cpath d='M72 48l52-22' stroke='%23fff' stroke-width='13'/%3E%3Cg fill='%2316264a'%3E%3Ccircle cx='48' cy='108' r='11'/%3E%3Ccircle cx='72' cy='48' r='10'/%3E%3Ccircle cx='124' cy='26' r='8'/%3E%3C/g%3E%3Cpath d='M124 30v34' stroke='%231d8fe0' stroke-width='2'/%3E%3Ccircle cx='124' cy='72' r='10' fill='%231d8fe0'/%3E%3C/svg%3E") 88% 2.1rem/8.6rem auto no-repeat,#f9d45c}
+.to-edge{color:#fff;background:linear-gradient(#171b26,#171b26) 80% 24%/4.6rem 4.6rem no-repeat,repeating-linear-gradient(90deg,#e3c46a 0 .4rem,transparent .4rem .9rem) 80.5% 20%/4.9rem 6.2rem no-repeat,#14614a}
 
 /* learning: shared */
 .tally{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1.6rem;margin-top:1.4rem}
@@ -298,6 +302,34 @@ a:hover{text-decoration-thickness:3px}
 .track summary:hover span:first-child{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}
 .track details>p{color:var(--soft)}
 .track .items{padding-bottom:1rem}
+.track h3 a{color:inherit}
+.track .by{margin-top:.2rem;font-size:.92rem;font-weight:700}
+.builds .items{display:grid;gap:.6rem 3rem;margin-top:1.4rem}
+
+/* learning: the workshop */
+[data-page=robots]{--dab:#ffe08a;--fill:#f5b92e}
+.head.shop{background:#f9d45c;padding-block:clamp(2.5rem,5vw,4rem) 0}
+.shop .wrap{display:grid;gap:1.5rem 3rem;align-items:end}
+.shop .wrap>div{padding-bottom:clamp(1rem,4vw,3.5rem)}
+.shop .quiet{color:var(--ink)}
+.arm{min-width:0}
+.arm canvas{display:block;width:100%;height:330px;touch-action:pan-y;cursor:crosshair}
+.arm figcaption{background:var(--ink);color:#fff;padding:0 .9rem .8rem;font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* learning: the circuit board */
+[data-page=edge]{--dab:#b6ebcd;--fill:#2fae74}
+.head.board{color:#fff;background:#14614a;padding-bottom:clamp(3rem,6vw,4.5rem)}
+.board .quiet{color:#cfeadd}
+.chip{position:relative;width:min(100%,46rem);margin-top:clamp(5.4rem,9vw,6.4rem);padding:1rem 0;background:repeating-linear-gradient(90deg,transparent 0 .8rem,#e3c46a .8rem 1.6rem)}
+.chip .floater.cat{margin-bottom:-1.05rem}
+.die{display:flex;flex-wrap:wrap;gap:.7rem;padding:1.1rem;background:#171b26;border-radius:.4rem}
+.die button{display:flex;flex-wrap:wrap;gap:3px;padding:.35rem;border:0;border-bottom:3px solid var(--c);background:#262c3b;cursor:pointer}
+.die button:hover{background:#3a4358}
+.die i{width:1.15rem;height:1.15rem;border:2px dashed #8d99b3}
+.die .on{border:0;background:var(--c)}
+.die .next{border:0;background:var(--sun)}
+.c0{--c:#5fc7ff}.c1{--c:#ff8fb3}.c2{--c:#ffab5c}.c3{--c:#7fe0a8}.c4{--c:#c3a6ff}.c5{--c:#fff}
+.board :focus-visible{outline-color:#fff}
 .exams{display:grid;gap:1.6rem 2.5rem;margin-top:1.75rem}
 .exams h3{font-size:1.08rem}
 .meter{display:flex;align-items:center;gap:.8rem;font-weight:700;margin-top:.5rem}
@@ -310,6 +342,8 @@ a:hover{text-decoration-thickness:3px}
   .chapter figure{position:sticky;top:1.5rem}
   .track{grid-template-columns:15rem 1fr}
   .exams{grid-template-columns:repeat(3,1fr)}
+  .builds .items{grid-template-columns:1fr 1fr}
+  .shop .wrap{grid-template-columns:1fr 1fr}
 }
 @media (max-width:47.99rem){
   .space{align-items:start}

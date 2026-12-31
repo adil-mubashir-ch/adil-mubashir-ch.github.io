@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 
 /** One finished thing. Only the date is needed. Shape of public/progress.json, which the README explains. */
 export interface Done { done: string; link?: string; note?: string }
-export interface Progress { updated: string; cpp: Record<string, Done>; architect: Record<string, Done>; exams: Record<string, Done> }
+export interface Progress { updated: string; cpp: Record<string, Done>; architect: Record<string, Done>; exams: Record<string, Done>; robots: Record<string, Done>; edge: Record<string, Done>; scaling: Record<string, Done> }
 
-const EMPTY: Progress = { updated: '', cpp: {}, architect: {}, exams: {} }
+const EMPTY: Progress = { updated: '', cpp: {}, architect: {}, exams: {}, robots: {}, edge: {}, scaling: {} }
 // Read straight from the repo, so an edit shows up within minutes and needs no new build.
 const LIVE = 'https://raw.githubusercontent.com/adil-mubashir-ch/adil-mubashir-ch.github.io/main/public/progress.json'
 const local = ['localhost', '127.0.0.1'].includes(location.hostname)

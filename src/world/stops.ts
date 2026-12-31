@@ -62,10 +62,10 @@ export const STOPS: Stop[] = [
   {
     id: 'learning', label: 'Learning', colors: ['#16183c', '#ffb25a', '#1d8fe0', '#8fc7f5'],
     title: 'Still learning',
-    text: 'I’m going back to C++ until I can build a black hole, and working through everything an AI architect should know. Pick a way in. The cat goes first.',
-    link: '', doors: [['hole', 'C++ from scratch'], ['cloud', 'Architect’s path']],
+    text: 'C++ until I can build a black hole, everything an AI architect should know, robots, and AI that fits on a chip. Pick a way in. The cat goes first.',
+    link: '', doors: [['hole', 'C++ from scratch'], ['cloud', 'Architect’s path'], ['robots', 'Robot school'], ['edge', 'Tiny AI']],
     toy: 'Spin the signpost',
-    says: ['Left: a black hole. Light bends properly round it.', 'Right: a cloud. The cat has been containerised for this.'],
+    says: ['Left: a black hole. Light bends properly round it.', 'Right: a cloud. The cat has been containerised for this.', 'Robots: a claw. It only wants a cuddle.', 'Tiny AI: the cat, squeezed onto a chip. Two bits is plenty.'],
   },
   {
     id: 'hello', label: 'Say hello', colors: ['#2b2a6b', '#7a63c7', '#d9b3f0', '#f2a0c4'],

@@ -156,7 +156,7 @@ const mail: Prop = (p, { t, n }) => {
   c.save(); c.translate(34, -176); c.rotate(open ? 0 : 1.57); box(p, -4, -34, 8, 40, 2, '#ffcf33'); box(p, -4, -36, 28, 18, 2, '#ffcf33'); c.restore()
 }
 
-// A signpost with one arm to the black hole and one to the cloud. A press spins it.
+// A signpost with an arm for each thing I'm learning. A press spins it.
 const sign: Prop = (p, { t, k }) => {
   const c = p.c, flip = Math.cos(k * Math.PI * 4)
   box(p, -8, -286, 16, 286, 4, '#7c4c28'); dot(p, 0, -290, 13, '#ffcf33')
@@ -166,7 +166,7 @@ const sign: Prop = (p, { t, k }) => {
     c.restore()
     if (!p.ink && k < .05) { c.save(); c.translate(way * 44, y - way * 2); c.rotate(-.05 * way); c.fillStyle = ink; c.font = '700 25px Zen, sans-serif'; c.textAlign = 'center'; c.fillText(word, 0, 9); c.restore() }
   }
-  arm(-236, -1, '#16183c', 'C++', '#fff'); arm(-172, 1, '#fff', 'Cloud', '#16264a')
+  arm(-242, -1, '#16183c', 'C++', '#fff'); arm(-184, 1, '#fff', 'Cloud', '#16264a'); arm(-126, -1, '#f9d45c', 'Robots', '#16264a'); arm(-68, 1, '#14614a', 'Tiny AI', '#fff')
   // a small sample of each
   c.save(); c.translate(-104, -318 + Math.sin(t * 1.4) * 5); c.rotate(-.25)
   c.save(); c.scale(1, .3); c.beginPath(); c.arc(0, 0, 40, 0, 7); line(p, '#ffb25a', 11); c.restore()

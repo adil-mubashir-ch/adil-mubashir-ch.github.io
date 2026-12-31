@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { astronaut, cat, cloud, dog, dot, floppy, line, path, type C, type Pen } from '../world/props'
+import { chip } from '../world/lab'
 import { stage } from '../world/travel'
 
 // Someone small walks along the bottom of the screen as you scroll, and paints a line behind them.
 // Scroll back up and they turn round and roll it up again.
-type Who = 'astronaut' | 'cloud' | 'cat' | 'dog' | 'flop' | 'brush' | 'pencil'
+type Who = 'astronaut' | 'cloud' | 'cat' | 'dog' | 'flop' | 'brush' | 'pencil' | 'chip'
 const PAGES: Record<string, { who: Who; colors: string[] }> = {
   work: { who: 'cat', colors: ['#4a9fe8', '#8fc7f5', '#d9a6dd', '#f5c22f'] },
   videos: { who: 'dog', colors: ['#7fae3c', '#a9c94f', '#f9d45c', '#e4628c'] },
@@ -12,6 +13,8 @@ const PAGES: Record<string, { who: Who; colors: string[] }> = {
   art: { who: 'brush', colors: ['#14ade8', '#55a866', '#ffcf33', '#e4628c'] },
   'from-scratch': { who: 'astronaut', colors: ['#ffd9a0', '#f58fb4', '#9aa9ff', '#fff'] },
   architect: { who: 'cloud', colors: ['#d9ecfc', '#b3d6f5'] },
+  robots: { who: 'dog', colors: ['#f5b92e', '#e4628c', '#f9d45c', '#4a9fe8'] },
+  edge: { who: 'chip', colors: ['#2c8a63', '#5fc792', '#f5c22f', '#4a9fe8'] },
   writing: { who: 'pencil', colors: ['#6f82dc', '#6f82dc'] },
 }
 const TALL = 88
@@ -38,7 +41,7 @@ function sprouts(p: Pen, to: number, colors: string[], who: Who) {
     if (!grown) continue
     const h = 9 + rand(i + 50) * 9, col = colors[1 + Math.floor(rand(i + 90) * (colors.length - 1))]
     c.save(); c.translate(x, ground(x)); c.scale(grown, grown)
-    if (who === 'flop') for (let k = 0; k < 1 + rand(i + 20) * 3; k++) { c.fillStyle = colors[(i + k) % 4]; c.fillRect(-3 + (k % 2) * 3, -8 - k * 6, 5, 5) }
+    if (who === 'flop' || who === 'chip') for (let k = 0; k < 1 + rand(i + 20) * 3; k++) { c.fillStyle = colors[(i + k) % 4]; c.fillRect(-3 + (k % 2) * 3, -8 - k * 6, 5, 5) }
     else {
       c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(0, -h / 2, (rand(i + 7) - .5) * 6, -h); line(p, '#5c8a2c', 2)
       c.translate((rand(i + 7) - .5) * 6, -h); c.scale(.55, .55)
@@ -103,6 +106,7 @@ function draw(c: C, w: number, x: number, dir: number, step: number, moving: boo
   sprouts(p, x, colors, who)
   c.translate(x, ground(x)); c.scale(dir, 1)
   if (who === 'cat') { c.scale(.6, .6); cat(c, { step, moving, air: 0, t: 1, look: 0 }) }
+  if (who === 'chip') { c.scale(dir * .6, .6); c.scale(dir, 1); chip(c, step, moving) }
   if (who === 'dog') { c.scale(.33, .33); dog(p, { t: step / 5, n: 0, k: 0 }, []) }
   if (who === 'flop') { c.rotate(moving ? Math.sin(step) * .09 : 0); c.scale(dir * .27, .27); floppy(p, { t: 1, n: 0, k: 0 }) }
 }

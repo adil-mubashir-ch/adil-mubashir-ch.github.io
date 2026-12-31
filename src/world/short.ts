@@ -2,6 +2,7 @@
 // Except for Work, each one covers the screen, the page changes underneath, and it uncovers again.
 import { clamp, glow, onScreen, rand, span, spring, type Scene } from './ease'
 import { astronaut, box, cat, dot, line, path, type C, type Pen } from './props'
+import { LAB } from './lab'
 import type { Page, Spot } from './travel'
 
 const HOP = .48
@@ -64,6 +65,7 @@ function triangle(c: C, x: number, y: number, r: number) {
 }
 
 export const SHORT: Record<Page, Scene> = {
+  ...LAB,
   // everything gets packed into a briefcase, and the work comes out
   work: {
     swap: 1.12, arrive: 1.7, end: 1.95,

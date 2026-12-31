@@ -20,20 +20,23 @@ On the other pages, `src/components/Trail.tsx` draws the character that follows 
 
 ## Learning progress
 
-`public/progress.json` is what the two learning pages (`/#/from-scratch` and `/#/architect`) show. The live site reads it from the `main` branch, so changing it on GitHub is enough: the pages catch up within about five minutes, with no build. Add a line when something is finished, and set `updated`:
+`public/progress.json` is what the four learning pages (`/#/from-scratch`, `/#/architect`, `/#/robots` and `/#/edge`) show. The live site reads it from the `main` branch, so changing it on GitHub is enough: the pages catch up within about five minutes, with no build. Add a line when something is finished, and set `updated`:
 
 ```json
 {
   "updated": "2027-01-02",
   "cpp": { "c0s": { "done": "2027-01-02", "link": "https://youtu.be/...", "note": "One short public line" } },
   "architect": { "w1q1": { "done": "2027-01-02" } },
-  "exams": { "aws-saa": { "done": "2027-06-01", "link": "https://..." } }
+  "exams": { "aws-saa": { "done": "2027-06-01", "link": "https://..." } },
+  "robots": { "rc1": { "done": "2027-01-05" } },
+  "edge": { "ma1": { "done": "2027-01-06" } },
+  "scaling": { "sa1": { "done": "2027-01-07" } }
 }
 ```
 
-Only `done` is needed. The ids are in `src/learn/course.ts`, which `scripts/learning.mjs` rebuilds from the course folders.
+Only `done` is needed. The ids are in `src/learn/course.ts`, which `scripts/learning.mjs` rebuilds from the course folders. The ids for `robots`, `edge` and `scaling` (the book on the architect page) are in `src/learn/tracks.ts`, which is written by hand.
 
-The trips between pages are drawn by `src/world/Trip.tsx` (black hole, cloud, the jump home) and `src/world/short.ts` (work, videos, games, art, writing).
+The trips between pages are drawn by `src/world/Trip.tsx` (black hole, cloud, the jump home) and `src/world/short.ts` (work, videos, games, art, writing) and `src/world/lab.ts` (robots, tiny AI).
 
 ## The cat's mind
 
