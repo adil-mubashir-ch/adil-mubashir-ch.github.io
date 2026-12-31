@@ -83,7 +83,7 @@ function Cat() {
               {NEEDS.map(([k, label, col]) => <li key={k}><span>{label}</span><meter min={0} max={100} value={Math.round(now.needs[k])} style={{ '--c': col } as React.CSSProperties}>{Math.round(now.needs[k])} out of 100</meter></li>)}
             </ul>
             <p>Day {now.days} of its life. It has had {now.thoughts} {now.thoughts === 1 ? 'thought' : 'thoughts'} today, {now.pets} {now.pets === 1 ? 'stroke' : 'strokes'} and {now.gifts} {now.gifts === 1 ? 'present' : 'presents'} so far.</p>
-            {now.memory.length > 0 && <><h3>Things it remembers</h3><ul className="memories">{now.memory.map((m) => <li key={m.at}>{m.text}</li>)}</ul></>}
+            {now.memory.length > 0 && <><h3>Things it remembers</h3><ul className="memories">{now.memory.map((m) => <li key={m.text}>{m.text}</li>)}</ul></>}
           </div>
           <div>
             <h2>Its diary</h2>
@@ -97,7 +97,8 @@ function Cat() {
       <section className="wrap block">
         <h2>How it works</h2>
         <p className="lead">There is one Buji, and everyone who visits sees the same one, on Lahore time. Ordinary code keeps track of how hungry, tired, bored or lonely it is. Each time it finishes something, a small language model sees how it feels, what happened and what it could do next, then picks one and says why.</p>
-        <p className="lead">The words in the diary are the model’s own. An entry with no words was habit, with no model asked. When a present arrives, Buji is told which country it came from, and nothing else about you.</p>
+        <p className="lead">The words in the diary are the model’s own. An entry with no words was habit, with no model asked. Once a day, after midnight, Buji reads its diary back and picks a few things to remember.</p>
+        <p className="lead">When a present arrives, Buji is told which country it came from, and nothing else about you. It remembers that, and may mention it here.</p>
       </section>
     </>
   )

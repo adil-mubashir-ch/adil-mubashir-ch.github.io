@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { answer, asleep, begin, birth, give, habit, known, lahore, MOVES, offers, pet, question, settle, type Life } from '../src/life.ts'
+import { answer, asleep, begin, birth, give, habit, kept, known, lahore, lookBack, MOVES, offers, pet, question, settle, thanks, type Life } from '../src/life.ts'
 
 const T = Date.parse('2027-01-01T04:00:00Z'), MIN = 60_000   // nine in the morning in Lahore
 const plain = (move: keyof typeof MOVES) => ({ move, because: '', say: '', remember: '' })
@@ -64,4 +64,18 @@ test('no loops, and no memory twice', () => {
   assert.ok(known(['The visitor from Japan gave me a fish.'], 'A visitor from Japan gave me a fish.'))
   assert.ok(!known(['The visitor from Japan gave me a fish.'], 'The robot dog is slower than me.'))
   assert.ok(!known([], 'Boxes are good.'))
+})
+test('presents that sound alike are different memories', () => {
+  const old = ['The visitor in Pakistan left a flower.']
+  for (const t of ['The visitor in Germany left a fish.', 'The visitor in Pakistan left a box.', 'A visitor left yarn.', 'The visitor left a fish.', 'I love the flowers by my basket.']) assert.ok(!known(old, t), t)
+  assert.ok(known(old, 'A visitor from Pakistan gave me a flower.'))
+  assert.ok(known(['The yarn is a monster.'], 'Yarn is a monster!'))
+  assert.equal(thanks('yarn', ' in Japan'), 'A visitor in Japan left me some yarn.')
+})
+test('looking back', () => {
+  const q = lookBack([{ at: T, move: 'paint', because: 'It needs blue.' }, { at: T, move: 'nap', because: '' }], ['Boxes are good.'], 3)
+  assert.match(q.user, /paint at the easel: It needs blue\./); assert.equal(q.user.match(/^- /gm)?.length, 1)
+  assert.deepEqual(kept('```json\n["Blue is my colour.","Boxes are good!","Blue is my colour","See https://x.y",7]\n```', ['Boxes are good.'], 3), ['Blue is my colour.'])
+  assert.equal(kept('["One bird.","Two dogs.","Three fish.","Four hats."]', [], 3)?.length, 3)
+  assert.deepEqual(kept('[]', [], 3), []); assert.equal(kept('hmm', [], 3), null)
 })

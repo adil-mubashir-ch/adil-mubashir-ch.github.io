@@ -41,7 +41,7 @@ The trips between pages are drawn by `src/world/Trip.tsx` (black hole, cloud, th
 
 - `mind/src/persona.ts`: its name and personality
 - `mind/src/life.ts`: its needs, the things it can do and the question put to the language model
-- `mind/src/index.ts`: remembers everything, thinks each time the cat finishes something, and answers the site
+- `mind/src/index.ts`: keeps the diary and memories, thinks each time the cat finishes something, looks back over the diary once a day, and answers the site
 - `src/world/den.ts` and `src/pages/Cat.tsx` draw it, and `src/world/mind.ts` holds the Worker's address
 
 It stops asking the model at 8,000 neurons a day (the free plan gives 10,000) and carries on by habit until the next day.

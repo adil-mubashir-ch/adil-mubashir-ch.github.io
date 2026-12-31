@@ -1,7 +1,7 @@
 // The cat's mind. One Durable Object holds the one cat that everybody sees. An alarm goes off when he
 // finishes what he's doing, and that's when he thinks.
 import { DurableObject } from 'cloudflare:workers'
-import { answer, asleep, begin, birth, feelings, GIFTS, give, habit, known, lahore, offers, pet, question, settle, type Choice, type Gift, type Life } from './life.ts'
+import { answer, asleep, begin, birth, feelings, GIFTS, give, habit, kept, known, lahore, lookBack, offers, pet, question, settle, thanks, type Choice, type Gift, type Life, type Page } from './life.ts'
 import { NAME } from './persona.ts'
 
 interface Env { CAT: DurableObjectNamespace<Cat>; AI?: Ai; ORIGINS: string }
@@ -11,6 +11,10 @@ const COST = { in: 9091 / 1e6, out: 27273 / 1e6 }   // neurons a token, from Clo
 const DAILY = 8000     // stop thinking here. The free plan gives 10,000 a day
 const ACTS = 15_000    // strokes and gifts a day, so a busy day can't use up the free storage writes
 const PATIENCE = 90_000 // a gift can't make him think again sooner than this
+
+const HOUR = 3_600_000
+type Kind = 'thought' | 'gift'
+const KEEP: Record<Kind, number> = { thought: 60, gift: 40 }
 
 interface Spent { day: string; neurons: number; thoughts: number; acts: number }
 
@@ -26,7 +30,11 @@ export class Cat extends DurableObject<Env> {
       const sql = ctx.storage.sql
       sql.exec('CREATE TABLE IF NOT EXISTS diary (at INTEGER, move TEXT, because TEXT)')
       sql.exec('CREATE TABLE IF NOT EXISTS memory (at INTEGER, text TEXT)')
-      this.life = await ctx.storage.get<Life>('life') ?? birth(Date.now())
+      if (!sql.exec<{ name: string }>('PRAGMA table_info(memory)').toArray().some((c) => c.name === 'kind')) {
+        sql.exec("ALTER TABLE memory ADD COLUMN kind TEXT NOT NULL DEFAULT 'thought'")
+        sql.exec("UPDATE memory SET kind = 'gift' WHERE text LIKE '%visitor%left%'")
+      }
+      this.life = { ...birth(Date.now()), ...await ctx.storage.get<Life>('life') }   // anything added since he was saved starts fresh
       this.spent = await ctx.storage.get<Spent>('spent') ?? { day: '', neurons: 0, thoughts: 0, acts: 0 }
       await this.wake()
     })
@@ -41,23 +49,54 @@ export class Cat extends DurableObject<Env> {
     return this.spent
   }
 
-  private async think(now: number): Promise<Choice | null> {
+  private memories(kind: Kind, most: number) {
+    return this.ctx.storage.sql.exec<{ at: number; text: string }>('SELECT at, text FROM memory WHERE kind = ? ORDER BY at DESC LIMIT ?', kind, most).toArray()
+  }
+  private everything() { return [...this.memories('gift', KEEP.gift), ...this.memories('thought', KEEP.thought)].map((m) => m.text) }
+  private remember(kind: Kind, text: string, at: number) {
+    const sql = this.ctx.storage.sql
+    if (kind === 'gift') sql.exec('DELETE FROM memory WHERE text = ?', text)   // the same again: just make it recent
+    sql.exec('INSERT INTO memory (at, text, kind) VALUES (?, ?, ?)', at, text, kind)
+    sql.exec('DELETE FROM memory WHERE kind = ? AND rowid NOT IN (SELECT rowid FROM memory WHERE kind = ? ORDER BY at DESC LIMIT ?)', kind, kind, KEEP[kind])
+  }
+
+  /** Put a question to the model. Null if there's nothing left to spend, or no answer. */
+  private async ask(q: { system: string; user: string }, most: number) {
     const spent = this.today()
     if (!this.env.AI || spent.neurons >= DAILY) return null
-    const list = offers(this.life, now)
-    const memories = this.ctx.storage.sql.exec<{ text: string }>('SELECT text FROM memory ORDER BY at DESC LIMIT 6').toArray().map((r) => r.text)
-    const q = question(this.life, now, memories)
     try {
       const r = await this.env.AI.run(MODEL as keyof AiModels, {
         messages: [{ role: 'system', content: q.system }, { role: 'user', content: q.user }],
-        max_completion_tokens: 220, temperature: .9, chat_template_kwargs: { enable_thinking: false },
+        max_completion_tokens: most, temperature: .9, chat_template_kwargs: { enable_thinking: false },
       } as never, { signal: AbortSignal.timeout(25_000) } as never) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens: number; completion_tokens: number } }
       spent.thoughts++
-      spent.neurons += (r.usage?.prompt_tokens ?? 1200) * COST.in + (r.usage?.completion_tokens ?? 220) * COST.out
-      const text = r.choices?.[0]?.message?.content ?? '', c = answer(text, list)
-      if (!c) console.warn('unusable answer', text.slice(0, 300))
-      return c
+      spent.neurons += (r.usage?.prompt_tokens ?? 1200) * COST.in + (r.usage?.completion_tokens ?? most) * COST.out
+      return r.choices?.[0]?.message?.content ?? ''
     } catch (e) { console.warn('no answer', String(e)); return null }
+  }
+
+  /** After midnight in Lahore, read back the diary since last time and keep the best of it. */
+  private async reflect(now: number) {
+    const last = await this.ctx.storage.get<{ done: number; tried: number }>('looked') ?? { done: 0, tried: 0 }
+    if (!this.env.AI || lahore(now).day === lahore(last.done).day || now - last.tried < HOUR) return
+    const pages = this.ctx.storage.sql.exec<{ at: number; move: Page['move']; because: string }>('SELECT at, move, because FROM diary WHERE at > ? ORDER BY at', last.done).toArray()
+    if (pages.filter((p) => p.because).length < 8) return   // not enough of a day yet
+    await this.ctx.storage.put('looked', { ...last, tried: now })
+    const most = last.done ? 3 : 6, old = this.everything()   // the first time there's more to catch up on
+    const text = await this.ask(lookBack(pages, old, most), 400), found = text === null ? null : kept(text, old, most)
+    if (!found) { if (text !== null) console.warn('unusable look back', text.slice(0, 300)); return }
+    found.forEach((t, i) => this.remember('thought', t, now + i))
+    console.log('kept', found.length)
+    await this.ctx.storage.put({ looked: { done: now, tried: now }, spent: this.spent })
+  }
+
+  private async think(now: number): Promise<Choice | null> {
+    const list = offers(this.life, now), memories = [...this.memories('thought', 8), ...this.memories('gift', 4)].map((m) => m.text)
+    const text = await this.ask(question(this.life, now, memories), 220)
+    if (text === null) return null
+    const c = answer(text, list)
+    if (!c) console.warn('unusable answer', text.slice(0, 300))
+    return c
   }
 
   async alarm() {
@@ -65,21 +104,24 @@ export class Cat extends DurableObject<Env> {
     this.thinking = true
     try {
       this.life = settle(this.life, Date.now())
-      const choice = await this.think(Date.now())
+      const before = this.life.events, choice = await this.think(Date.now())
       const now = Date.now()
       this.life = settle(this.life, now)   // someone may have stroked him while he was thinking
+      const late = this.life.events.filter((e) => !before.includes(e))
       const could = choice && offers(this.life, now).includes(choice.move) ? choice : null
       this.life = begin(this.life, could ?? { move: habit(this.life, now), because: '', say: '', remember: '' }, now)
+      this.life.events = late   // anything that came while he was thinking is still news to him
       const sql = this.ctx.storage.sql
       sql.exec('INSERT INTO diary VALUES (?, ?, ?)', now, this.life.move, this.life.because)
       sql.exec('DELETE FROM diary WHERE at < ?', now - 60 * 86_400_000)
-      if (could?.remember && !known(sql.exec<{ text: string }>('SELECT text FROM memory').toArray().map((r) => r.text), could.remember)) {
-        sql.exec('INSERT INTO memory VALUES (?, ?)', now, could.remember)
-        sql.exec('DELETE FROM memory WHERE at NOT IN (SELECT at FROM memory ORDER BY at DESC LIMIT 40)')
+      if (could?.remember) {
+        const old = this.everything()
+        if (known(old, could.remember)) console.log('knew that', could.remember); else this.remember('thought', could.remember, now)
       }
       await this.ctx.storage.put({ life: this.life, spent: this.spent })
     } finally { this.thinking = false }
     await this.ctx.storage.setAlarm(this.life.until)
+    await this.reflect(Date.now())
   }
 
   now() {
@@ -90,7 +132,7 @@ export class Cat extends DurableObject<Env> {
       needs: s.needs, feels: feelings(s.needs), stock: s.stock, pets: s.pets, petsToday: s.petsToday, gifts: s.gifts,
       thoughts: this.today().thoughts,
       diary: sql.exec<{ at: number; move: string; because: string }>('SELECT at, move, because FROM diary ORDER BY at DESC LIMIT 25').toArray(),
-      memory: sql.exec<{ at: number; text: string }>('SELECT at, text FROM memory ORDER BY at DESC LIMIT 8').toArray(),
+      memory: [...this.memories('thought', 12), ...this.memories('gift', 6)].sort((a, b) => b.at - a.at),
     }
   }
 
@@ -108,6 +150,7 @@ export class Cat extends DurableObject<Env> {
     spent.acts++
     const s = settle(this.life, Date.now())
     this.life = what === 'pet' ? pet(s) : give(s, what, where)
+    if (what !== 'pet') this.remember('gift', thanks(what, where), Date.now())
     await this.ctx.storage.put({ life: this.life, spent: this.spent })
     // A present is worth getting up for, unless he's asleep.
     if (what !== 'pet' && !this.thinking && !asleep(this.life)) {

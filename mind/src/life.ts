@@ -121,7 +121,7 @@ export function pet(s: Life): Life {
   return { ...s, pets: s.pets + 1, petsToday: s.petsToday + 1, needs: { ...s.needs, love: clamp(s.needs.love + 3) }, events: first ? event(s, 'Visitors stroked you.') : s.events }
 }
 export function give(s: Life, what: Gift, where: string): Life {
-  return { ...s, gifts: s.gifts + 1, stock: { ...s.stock, [what]: Math.min(9, s.stock[what] + 1) }, events: event(s, `A visitor${where} left you a ${what}.`) }
+  return { ...s, gifts: s.gifts + 1, stock: { ...s.stock, [what]: Math.min(9, s.stock[what] + 1) }, events: event(s, `A visitor${where} left you ${what === 'yarn' ? 'some' : 'a'} ${what}.`) }
 }
 
 const feel = (v: number, words: string[]) => words[Math.min(words.length - 1, Math.floor(v / 100 * words.length))]
@@ -135,8 +135,8 @@ export function question(s: Life, now: number, memories: string[]) {
   return {
     system: `${WHO}
 Pick what to do next. Reply with one JSON object and nothing else:
-{"move": the word before the colon in the list, "because": why, in first person, under 25 words, "say": something you say out loud, under 8 words, or "", "remember": one short thing worth remembering for weeks, or ""}
-Leave "remember" empty most of the time, and never repeat something you already remember. Only mention visitors and gifts that are listed below. Find new words and new thoughts each time. No links, no real people, nothing rude.`,
+{"move": the word before the colon in the list, "because": why, in first person, under 25 words, "say": something you say out loud, under 8 words, or "", "remember": one short sentence in first person, or ""}
+Fill in "remember" only for something new you'd still want to know next month: a favourite, an enemy, a discovery, a plan. Presents are remembered for you. Otherwise leave it empty. Only mention visitors and gifts that are listed below. Find new words and new thoughts each time. No links, no real people, nothing rude.`,
     user: `It is ${clock} in Lahore, ${night(hour) ? 'and dark' : 'and light'}. Day ${Math.floor((now - s.born) / (1440 * MIN)) + 1} of your life.
 You feel: ${feelings(s.needs)}.
 You just finished: ${move(s.move).what}.${s.because ? ` Your reason was: "${s.because}"` : ''}
@@ -167,9 +167,36 @@ export function answer(text: string, list: MoveId[]): Choice | null {
   } catch { return null }
 }
 
-const bits = (t: string) => new Set(t.toLowerCase().match(/[a-z]{3,}/g))
-/** Whether a new memory says much the same as an old one. */
+const COMMON = new Set('a an and are at be but by for from gave gift had has have i in is it its left me my of on or present so that the there this to very visitor was were with you your'.split(' '))
+const gist = (t: string) => new Set((t.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => !COMMON.has(w)).map((w) => w.replace(/(?<=..)s$/, '')))
+/** Whether a new memory is an old one over again. Only the words that carry the meaning count: "a fish from Japan" and "a fish from Germany" are two memories. */
 export const known = (old: string[], text: string) => {
-  const b = bits(text)
-  return old.some((o) => { const a = bits(o), same = [...b].filter((w) => a.has(w)).length; return same / Math.min(a.size, b.size || 1) >= .6 })
+  const b = gist(text)
+  return old.some((o) => { const a = gist(o), same = [...b].filter((w) => a.has(w)).length; return same >= Math.max(a.size, b.size) * .75 })
+}
+
+export const thanks = (what: Gift, where: string) => `A visitor${where} left me ${what === 'yarn' ? 'some' : 'a'} ${what}.`
+
+export interface Page { at: number; move: MoveId; because: string }
+/** Once a day he reads his diary back and decides what to keep. */
+export function lookBack(pages: Page[], memories: string[], most: number) {
+  const told = pages.filter((p) => p.because).slice(-150)
+  return {
+    system: `${WHO}
+It is night, and you are reading your own diary. Choose what you want to remember for weeks: favourites, enemies, discoveries, plans, things you believe now. Look for what keeps coming back, not single moments.
+Reply with one JSON array and nothing else: up to ${most} strings, each one short sentence in first person, under 18 words. Only use what the diary says. Leave out presents and who sent them, because those are kept already, and anything you already remember. No links, no real people, nothing rude.`,
+    user: `You already remember: ${memories.join(' / ') || 'nothing yet.'}
+Your diary, oldest first:
+${told.map((p) => `- ${lahore(p.at).day.slice(5)} ${lahore(p.at).clock}, ${move(p.move).what}: ${p.because}`).join('\n')}`,
+  }
+}
+/** Read what he chose. Null if it isn't a list at all. */
+export function kept(text: string, memories: string[], most: number): string[] | null {
+  try {
+    const a = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1)) as unknown
+    if (!Array.isArray(a)) return null
+    const out: string[] = []
+    for (const v of a) { const t = words(v, 140); if (t && out.length < most && !known([...memories, ...out], t)) out.push(t) }
+    return out
+  } catch { return null }
 }
